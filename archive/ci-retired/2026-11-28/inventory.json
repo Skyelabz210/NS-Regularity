@@ -1,0 +1,15 @@
+{
+  "date": "2026-11-28",
+  "repository": "Skyelabz210/NS-Regularity",
+  "source_commit": "b298762601e1b9e9705f567e564e13388621cf4b",
+  "source_branch": "main",
+  "owner_instruction": "Retire CI; preserve only the named NINE65_v7 floating-point detection step.",
+  "definitions": [
+    {
+      "original_path": ".github/workflows/ns-validation.yml",
+      "archive_path": "archive/ci-retired/2026-11-28/github-workflows/ns-validation.yml",
+      "blob_sha": "24298b255daad2003abe967d56fa2304994b4f6b",
+      "retained_float_step": false
+    }
+  ]
+}
