@@ -65,7 +65,7 @@ def replay(repo, baseline, receipt, trusted):
                        for task in ("reblock","refresh"))
     endpoint_path = EXP + "unweighted_endpoint.py"
     endpoint = cmd in (["python3","-IB",endpoint_path,"--pr22-scripts","baseline/scripts","--task",task]
-                       for task in ("inherit","heat-radius"))
+                       for task in ("inherit","heat-radius","split-reset"))
     coverage = coverage or endpoint
     work_cmd = work_cmd or coverage
     sum_cmd = sum_cmd or work_cmd

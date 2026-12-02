@@ -3,6 +3,7 @@
 import argparse
 from fractions import Fraction as Q
 import json
+from math import isqrt
 from pathlib import Path
 from runpy import run_path
 
@@ -141,10 +142,45 @@ def heat_radius(B,dt,eta):
             "exterior_512_upper":show(exterior),"cutoff_decrease_gate":"unresolved"}
 
 
+def split_reset(c,f,name,B,S,r,s,eta,beta):
+    # Reproduce the larger-radius incoming envelope at the midpoint from the
+    # published full-stride reblocking. This is independent of the split below.
+    prefix=coverage["exact_step"](S,3*h/4)[1]
+    high=coverage["exact_step"](prefix,h/4)[1]
+    field,slope,_,_,_=reference(c,f,name)
+    centre=dict(field)
+    c.add_scaled(centre,slope,b+h)
+    shells={}
+    for (_,k),v in centre.items():
+        k2=sum(n*n for n in k)
+        radius=isqrt(k2)
+        if radius**2!=k2:
+            radius+=1
+        mass,count=shells.get(radius,(Q(0),0))
+        shells[radius]=mass+s**radius*sums["sqrt_upper"](vector_norm_squared(v)),count+1
+    low=Q(0);modes=0;candidates=[]
+    for cutoff in range(1,129):
+        added,count=shells.get(cutoff,(Q(0),0))
+        low+=added;modes+=count
+        low_error=s**cutoff*eta
+        tail=(s/r)**cutoff*high
+        candidates.append((low+low_error+tail,cutoff,low,low_error,tail,modes))
+    best,K,low,err,tail,modes=min(candidates)
+    best=Q(show(best))
+    _,slab=coverage["segment"](best,h,s,beta)
+    generic=mixed_input(B,high,3,4)
+    check(s**4<=r**3 and best<generic,"split estimate did not sharpen interpolation")
+    return {"cutoff":K,"resolved_modes":modes,"inherited_stronger_weight":str(r),
+            "inherited_stronger_upper":show(high),"preserved_radius":str(s),
+            "low_weighted_centre_upper":show(low),"weighted_low_error_upper":show(err),
+            "unobserved_complement_upper":show(tail),"same_radius_reset_upper":show(best),
+            "holder_comparison_ratio_squared":show(16*h*generic**2),"slab":slab}
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pr22-scripts",required=True,type=Path)
-    parser.add_argument("--task",choices=("inherit","heat-radius"),required=True)
+    parser.add_argument("--task",choices=("inherit","heat-radius","split-reset"),required=True)
     args=parser.parse_args()
     c,f=ref["load_pinned"](args.pr22_scripts)
     beta=sum(c.two_pi_bounds())
@@ -200,6 +236,8 @@ def main():
             renewed=heat_radius(bound1,h,1)
             check(1<Q(renewed["radius_lower"])<s,"unexpected heat radius scale")
             output["parabolic_renewal"]=renewed
+        if args.task=="split-reset":
+            output["split_reset"]=split_reset(c,f,name,bound1,S,p["radius"],s,Q(rows[b+h]["outgoing_error"]),beta)
         results[name]=output
     lhs,rhs=sources["compensated"],sources["low-only"]
     check(lhs[1][1]==rhs[1][1],"same-value source control lost")
