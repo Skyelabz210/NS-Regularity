@@ -58,3 +58,5 @@ python3 -IB research/experiments/restart_coverage.py --pr22-scripts baseline/scr
 ~~~
 
 The next ticket uses the same script with **--task refresh**. It combines an independently propagated full unweighted norm at $b$ with the inherited weighted norm, using Hölder interpolation. It asks whether the price of a smaller radius still allows useful exterior bounds when covering two complete strides from $b$. No fresh compact support at $b$ is assumed.
+
+[Independent unweighted endpoint bounds and repeated radius spending](UNWEIGHTED_ENDPOINT.md)

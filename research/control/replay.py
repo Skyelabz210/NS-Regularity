@@ -63,6 +63,10 @@ def replay(repo, baseline, receipt, trusted):
     coverage_path = EXP + "restart_coverage.py"
     coverage = cmd in (["python3","-IB",coverage_path,"--pr22-scripts","baseline/scripts","--task",task]
                        for task in ("reblock","refresh"))
+    endpoint_path = EXP + "unweighted_endpoint.py"
+    endpoint = cmd in (["python3","-IB",endpoint_path,"--pr22-scripts","baseline/scripts","--task",task]
+                       for task in ("inherit","heat-radius"))
+    coverage = coverage or endpoint
     work_cmd = work_cmd or coverage
     sum_cmd = sum_cmd or work_cmd
     dyadic = dyadic or sum_cmd
@@ -88,6 +92,8 @@ def replay(repo, baseline, receipt, trusted):
         files.append(HORIZON)
     if moments:
         files.append(MOMENTS)
+    if endpoint:
+        files.append(endpoint_path)
     if coverage:
         files.append(coverage_path)
     if work_cmd:
