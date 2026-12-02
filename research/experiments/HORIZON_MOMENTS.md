@@ -43,3 +43,9 @@ Run from the review branch with a separate PR22 checkout mounted at `baseline`:
 python3 -IB research/experiments/horizon_moments.py --pr22-scripts baseline/scripts --predictor constant --max-windows 16
 python3 -IB research/experiments/horizon_moments.py --pr22-scripts baseline/scripts --predictor linear --max-windows 24
 ```
+
+## Effect of the incoming radius
+
+With the default radii through window 9 and the affine predictor starting there, the target first loses its certified sign at window 19 (interval [−0.049, 11.964]). The control first loses its sign at window 21 ([−22.130, 2.215]). The residual, occupancy, and quantization checks pass. The target's window 19 residual is at most 109.504 in unit-scale coordinates, while the preceding paid radius is already 11678177/262144. [Verified affine-predictor receipt](../control/receipts/ccb753706aa2eb63475c5e293eae788a816aadfdbde6bcc67632749633f3d6aa.json)
+
+To test how much of this uncertainty came from the early radius policy, append `--early-tight` to the command. This repeats the entire chain from the exact initial field and uses the same sufficient dyadic radius selection on every window. The predictor, physical windows, sensor, and full-state observable remain fixed. Every restart pays the preceding accepted radius in full. A smaller radius at window 19 may only be used after the entire alternative chain through window 18 has passed.

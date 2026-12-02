@@ -50,7 +50,7 @@ def rate_enclosure(c, work, loss, radius):
     return tuple(x/A**2 for x in (transfer[0]-viscous[1], transfer[1]-viscous[0]))
 
 
-def trial(c, f, b, kind, limit):
+def trial(c, f, b, kind, limit, early_tight):
     shape = f.velocity(1,b)
     base = {key:c.scale_vector(vec,A) for key,vec in shape.items()}
     c.require((0,(0,0,0)) not in base, "nonzero mean")
@@ -79,7 +79,7 @@ def trial(c, f, b, kind, limit):
             c.add_scaled(poly, increment, 1, degree_offset=1)
         start = {k:v for k,v in poly.items() if k[0] == 0}
         c.require(start == endpoint, "unpaid candidate jump")
-        radius = Q(2**epoch,128) if epoch <= 8 else paid_radius(c, poly, eta)
+        radius = Q(2**epoch,128) if epoch <= 8 and not early_tight else paid_radius(c, poly, eta)
         binding = ref["context"](b, epoch)
         row = {"window":epoch+1, "time":list(binding[-2:]), "eta":str(eta),
                "rho":None if radius is None else str(radius)}
@@ -120,14 +120,18 @@ def main():
     p.add_argument("--pr22-scripts", type=Path, required=True)
     p.add_argument("--predictor", choices=("constant","linear"), required=True)
     p.add_argument("--max-windows", type=int, choices=range(9,33), required=True)
+    p.add_argument('--early-tight', action='store_true',
+                   help='apply the sufficient radius selection from the initial slab')
     args = p.parse_args()
     c, f = ref["load_pinned"](args.pr22_scripts)
     grids = {str(k):ref["positions"](k) for k in (32,256,512)}
     c.require(grids == {"32":None, "256":(1,2,0), "512":(2,4,0)}, "fixed sensor layout")
     result = {"baseline":ref["PIN"], "n":ref["N"], "viscosity":1, "grids":grids,
               "predictor":args.predictor, "cap":args.max_windows}
+    if args.early_tight:
+        result["early_tight"] = True
     for name, b in (("trajectory",Q(-1,4)), ("matched_control",Q(1,4))):
-        result[name] = trial(c,f,b,args.predictor,args.max_windows)
+        result[name] = trial(c,f,b,args.predictor,args.max_windows,args.early_tight)
     print(json.dumps(result,sort_keys=True,separators=(",",":")))
 
 
