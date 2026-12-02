@@ -138,3 +138,5 @@ for branch in ("trajectory", "matched_control"):
     high = (1000 * max(b for _, b in rates)).__ceil__()
     print(branch, Q(low, 1000), Q(high, 1000))
 ```
+
+The [matched rounding and scale-collision results](SCALE_COLLISION.md) separate carried-radius rounding from the instantaneous information in the signed observable.

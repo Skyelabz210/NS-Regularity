@@ -123,13 +123,55 @@ def heat_only(c):
     return rows
 
 
+def sideband(c, f):
+    """Initial curvature of enstrophy in one previously empty conjugate mode pair."""
+    rows = []
+    for b in (Q(-1,4), Q(1,4)):
+        base = {key:c.scale_vector(v,A) for key,v in f.velocity(1,b).items()}
+        for n in FREQUENCIES:
+            # The three low shear amplitudes can be irrational. Check by support
+            # that none enters either derivative before omitting those terms.
+            low = {(0,sign*k,0) for k in FIXED for sign in (-1,1)}
+            far = (0,n,0)
+            full = {k for _,k in base} | low | {far,(0,-n,0)}
+            mode = (1,n+1,1)
+            control = (1,n+5,1)
+            require(mode not in full and control not in full, "receiving mode occupied")
+            for target in (mode,control):
+                pairs = {(p,tuple(y-x for x,y in zip(p,target))) for p in full}
+                actual = {(p,q) for p,q in pairs if q in full}
+                expected = {((1,1,1),far),(far,(1,1,1))} if target==mode else set()
+                require(actual==expected, "initial source support changed")
+            field = dict(base)
+            for sign in (-1,1):
+                g = c.GaussianRational
+                c.add_term(field,0,(0,sign*n,0),(g(),g(),g(im=Q(-sign,2*n*n))))
+            c.validate_poly(field)
+            rhs = c.nonlinear(field)
+            require(rhs.get((0,control),c.ZERO)==c.ZERO, "negative control has a source")
+            amplitude_sq = sum(z.abs_squared() for z in rhs[(0,mode)])
+            square = c.norm_squared(mode)
+            curvature = 2*square*amplitude_sq/A**2
+            formula = Q(square*(n*n+2)-4*n*n,128*n**4)
+            require(curvature==formula and curvature>0, "sideband curvature mismatch")
+            rows.append({"b":str(b),"N":n,"unit_mode":mode,"initial_energy":"0",
+                         "initial_enstrophy_rate":"0","normalized_curvature":str(curvature),
+                         "empty_control":control,"control_curvature":"0"})
+    return rows
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--pr22-scripts",type=Path,required=True)
-    p.add_argument("--task",choices=("collision","heat"),required=True)
+    p.add_argument("--task",choices=("collision","heat","sideband"),required=True)
     args=p.parse_args()
     c,f=ref["load_pinned"](args.pr22_scripts)
-    rows=collisions(c,f) if args.task=="collision" else heat_only(c)
+    if args.task=="heat":
+        rows=heat_only(c)
+    elif args.task=="sideband":
+        rows=sideband(c,f)
+    else:
+        rows=collisions(c,f)
     print(json.dumps({"task":args.task,"baseline":ref["PIN"],"n":ref["N"],"rows":rows},
                      sort_keys=True,separators=(",",":")))
 

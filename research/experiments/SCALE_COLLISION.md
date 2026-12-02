@@ -58,4 +58,14 @@ Mount a separate baseline checkout at PR22 commit `8e70480ad30004b945cd57077e871
 python3 -IB research/experiments/scale_collision.py --pr22-scripts baseline/scripts --task collision
 ```
 
-The next independent control uses `--task heat` for an isolated shear. It encloses integrated loss on the same physical window and samples frequencies on both sides of the viscous timescale. Extending this calculation to the mixed nonlinear datum requires controlling its interaction terms over time.
+The isolated-shear control uses `--task heat`. Its amplitude at unit time $\tau$ is $N^{-2}\exp(-(2\pi)^2N^2\tau)$. Its normalized viscous loss starts at $1/320000$, and its integral to infinity in unit time is
+$$
+\frac{1}{320000\cdot2(2\pi)^2 N^2}.
+$$
+Integration in physical time introduces the factor $1/32^2$. The replay encloses the integral on the same one-window duration and checks six frequencies through $2^{20}$. This proves that fixed instantaneous loss in the isolated shear can cost an arbitrarily small total amount. The mixed PR22 field includes advection and requires a separate calculation. [Instantaneous collision receipt](../control/receipts/06f076b0ea862c53b8f63af81305e2c86124f9c7128e450abd057a288a985721.json) · [Heat integral receipt](../control/receipts/b38bbf986dfc1d5f63cf664b95207f0611f50d928938b62f1c016fd2e947f802.json)
+
+The next ticket tests the first interaction with the PR22 background. At the initially empty unit mode $q=(1,N+1,1)$, only the ordered pair of the base mode $(1,1,1)$ and the far shear $(0,N,0)$, and its reverse, can contribute to the first velocity derivative. The program checks this against the entire compensated support before evaluating the full rational Fourier convolution. It compares the initial second derivative of the conjugate pair's unit enstrophy, divided by $(2\pi)^4 400^2$, with the exact Leray-projected formula. The empty mode $(1,N+5,1)$ is a matched zero control. Elapsed-time transfer on a viscous window remains a further question.
+
+```sh
+python3 -IB research/experiments/scale_collision.py --pr22-scripts baseline/scripts --task sideband
+```

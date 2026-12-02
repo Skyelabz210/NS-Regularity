@@ -44,7 +44,7 @@ def replay(repo, baseline, receipt, trusted):
     window = cmd in (["python3","-IB",WINDOW,"--pr22-scripts","baseline/scripts","--task",t] for t in ("binding","restart"))
     scale_path = EXP + "scale_collision.py"
     scale = cmd in (["python3","-IB",scale_path,"--pr22-scripts","baseline/scripts","--task",task]
-                    for task in ("collision","heat"))
+                    for task in ("collision","heat","sideband"))
     horizon_prefix = ["python3","-IB",HORIZON,"--pr22-scripts","baseline/scripts","--max-windows"]
     horizon = (isinstance(cmd, list) and len(cmd) == len(horizon_prefix)+1 and
                cmd[:-1] == horizon_prefix and cmd[-1] in {str(k) for k in range(1,25)})
