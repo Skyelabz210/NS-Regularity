@@ -99,3 +99,42 @@ python3 -IB research/experiments/horizon_moments.py --pr22-scripts baseline/scri
 ```
 
 The optional `--fine-radius` repeats this exact experiment using a $2^{-40}$ upward rounding lattice for the paid radii in place of $2^{-20}$. It keeps every incoming error and repeats each full residual check.
+
+## Where the signed rate appears
+
+Starting the affine predictor at time zero certifies both signs through $t=2^{-43}$, with each error carried into the next window. At the two earlier undecided windows the new outward rate intervals are [5.951, 5.965] for the target (window 29) and [−9.966, −9.949] for the control (window 30). The target tube radius on window 29 falls from $90178399/1048576$ to $36127/1048576$. The control radius on window 30 falls from $131004651/1048576$ to $51003/1048576$. Starting the predictor at the initial datum drops the first certified residual upper bounds from 334078711.919 to 9.955 and from 343806194.016 to 11.625, respectively. Each of the four numbers bounds a residual of the corresponding candidate in the scaled equation. [Full receipt and output](../control/receipts/dec9c80b848c1dd2086ae1b3e8ef9c73a2583102ca6b82912d1b7f1823c87422.json)
+
+| Normalized bound over both solutions and all 32 windows | Physical $|k|>256$ | Physical $|k|>512$ |
+|---|---:|---:|
+| Absolute nonlinear transfer | ≤ 0.002143073712 | ≤ 0.001134568436 |
+| Viscous loss | ≤ 0.000000000726 | ≤ 0.000000000204 |
+
+The candidate support has maximum squared unit wavenumber 19 throughout. The tail envelope therefore applies, conservatively, at every physical cutoff at least 160. To locate the signed rate more precisely, split the physical $|k|>64$ enstrophy into two orthogonal Fourier bands at 256. If the full rate is in $[l,h]$ and the far-tail transfer magnitude and viscous loss are bounded by $T,D$, the far-tail net rate lies in $[-T-D,T]$. The normalized rate in $64<|k|\le256$ thus lies in $[l-T,h+T+D]$. Across all 32 windows the resulting interval is **[5.941, 5.974]** on the target and **[−9.974, −9.941]** on the control. These bounds localize net enstrophy production or loss and retain any transport across the band boundaries. They do not imply individual triad signs, sustained damping on arbitrary future windows, or a regularity theorem for arbitrary data.
+
+Replay the annular calculation from the verified receipt, using exact fractions and outward rounding to thousandths.
+
+```python
+import hashlib
+import json
+from fractions import Fraction as Q
+from pathlib import Path
+
+receipt = Path("research/control/receipts/dec9c80b848c1dd2086ae1b3e8ef9c73a2583102ca6b82912d1b7f1823c87422.json")
+raw = receipt.read_bytes()
+if hashlib.sha256(raw).hexdigest() != receipt.stem:
+    raise ValueError("receipt digest mismatch")
+data = json.loads(json.loads(raw)["output"])
+for branch in ("trajectory", "matched_control"):
+    rates = []
+    for row in data[branch]["rows"]:
+        lo, hi = map(Q, row["rate_interval"])
+        tail = row["far_tail"]["sample_cutoffs"]["256"]
+        t = Q(tail["abs_transfer_upper"])
+        d = Q(tail["viscous_loss_upper"])
+        rates.append((lo - t, hi + t + d))
+    if len(rates) != 32:
+        raise ValueError("incomplete horizon")
+    low = (1000 * min(a for a, _ in rates)).__floor__()
+    high = (1000 * max(b for _, b in rates)).__ceil__()
+    print(branch, Q(low, 1000), Q(high, 1000))
+```
