@@ -69,3 +69,33 @@ The next paired experiment changes only what is carried at the endpoint. Both ch
 ```sh
 python3 -IB research/experiments/horizon_moments.py --pr22-scripts baseline/scripts --predictor linear --max-windows 32 --early-tight --compare-endpoint
 ```
+
+## Matched 32-window restart comparison
+
+The whole-tube and heat-endpoint routes start from the same exact target and matched control. Both use the affine predictor from window 9. The endpoint rule makes the intervals narrower. Both routes first include zero on target window 29 and control window 30. Occupancy and displacement quantization still pass in those windows. [Paired receipt](../control/receipts/65e6241f5543b9c6964a7bb420e8f55812656f9ebe9b7a7118331e7a693311a5.json)
+
+| First unresolved normalized rate | Whole tube | Heat endpoint |
+|---|---|---|
+| Target, window 29 | [−2.307, 14.223] | [−2.095, 14.011] |
+| Control, window 30 | [−22.090, 2.175] | [−21.767, 1.852] |
+
+The two routes attempted 118 branch-windows in total, including the four inconclusive ones. The 118 offline reads correspond to 59 distinct trajectory-window pairs at a single site. Each attempted slab incurred two full residual evaluations, one to choose a tube and one to check it. See the receipt and independent replay for timing. The strict stop rule skipped target windows 30–32 and control windows 31–32 on both routes.
+
+## Separating predictor error from the frequency tail
+
+The `--origin-tail` experiment changes the time at which the full affine predictor begins, to the very first window. Its trajectory, physical sensor, normalization, whole-tube carry, radius selection and acceptance criteria match the earlier whole-tube run. The full convolution residual is evaluated on every slab. Candidate drift from the original field is added to the error when certifying the same physical observable.
+
+Write $p$ for the candidate, $r$ for its certified $A_3$ tube radius, $d=(r+\sup\|p-f_0\|_{A_3})/8$, and $K$ for a cutoff in unit Fourier coordinates. For every real $K$ at least the reported integer support radius, $H_Kp=0$ on the whole slab. For $|k|_2>K$, the multiplier $|k|_2^2/(1+|k|_1)^3$ is bounded by $1/(1+K)$. The triangle inequality and Parseval give $\|LH_KU\|_2\le r/(1+K)$ for the true solution, with $L=-\Delta/(2\pi)^2$. Consequently the absolute nonlinear contribution to the normalized high-pass enstrophy rate and the normalized viscous loss obey
+
+$$
+ |T_K|/D_* \le \frac{r(500+d)(400+d)}{2\pi\,400^2(1+K)},\qquad
+ D_K/D_* \le \frac{r^2}{400^2(1+K)^2}.
+$$
+
+The nonlinear estimate uses the same velocity and gradient bounds as the signed $|k|>64$ comparison. Both constants are rounded upwards separately. Unit cutoff $K$ corresponds to physical cutoff $32K$. Each row includes the upper bounds at physical cutoffs 256 and 512 when they clear the polynomial support. The statement holds simultaneously for every larger cutoff on that slab. This controls the possible magnitude of the unresolved tail. Its actual sign and the behavior of general data at later restarts remain open.
+
+```sh
+python3 -IB research/experiments/horizon_moments.py --pr22-scripts baseline/scripts --predictor linear --max-windows 32 --early-tight --origin-tail
+```
+
+The optional `--fine-radius` repeats this exact experiment using a $2^{-40}$ upward rounding lattice for the paid radii in place of $2^{-20}$. It keeps every incoming error and repeats each full residual check.

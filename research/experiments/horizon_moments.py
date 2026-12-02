@@ -3,6 +3,7 @@
 import argparse
 from fractions import Fraction as Q
 import json
+from math import isqrt
 from pathlib import Path
 from runpy import run_path
 
@@ -13,14 +14,14 @@ SMOOTHING = Q(1, 2**19)
 RADIUS_CAP = 512
 
 
-def paid_radius(c, poly, eta):
+def paid_radius(c, poly, eta, radius_bits=20):
     """Sufficient dyadic tube via the same full nonlinear residual as the slab test."""
     size = c.majorant(poly)
     residual = c.residual_majorant(poly, 1, DT)
     margin = 1 - SMOOTHING*(2*size + RADIUS_CAP)
     if margin <= 0:
         return None
-    rho = c.round_up((eta + DT*residual)/margin, 2**20)
+    rho = c.round_up((eta + DT*residual)/margin, 2**radius_bits)
     return rho if 0 < rho <= RADIUS_CAP else None
 
 
@@ -59,7 +60,27 @@ def endpoint_bound(c, eta, radius, report):
     return min(radius, c.round_up(bound, 2**96))
 
 
-def trial(c, f, b, kind, limit, early_tight, heat=False):
+def far_tail(c, poly, radius, effective):
+    """Uniform pairing and viscous bounds above the entire polynomial support."""
+    support_sq = max(c.norm_squared(k) for _, k in poly)
+    first = isqrt(support_sq)
+    if first**2 < support_sq:
+        first += 1
+    q, eps = c.two_pi_bounds()
+    # ||L H_K U||_2 <= radius/(1+K) for K >= first, since H_K p = 0.
+    # effective includes drift from the fixed reference used by both factors.
+    transfer = radius*(Q(5*A,4) + effective/8)*(A + effective/8)/((q-eps)*A**2)
+    viscous = radius**2/A**2
+    up = lambda z: str(c.round_up(z, 2**80))
+    return {"max_support_squared": support_sq, "first_unit_cutoff": first,
+            "transfer_coefficient_upper": up(transfer), "viscous_coefficient_upper": up(viscous),
+            "sample_cutoffs": {str(ref["N"]*k): {
+                "abs_transfer_upper": up(transfer/(1+k)),
+                "viscous_loss_upper": up(viscous/(1+k)**2)}
+                for k in (8,16) if k >= first}}
+
+
+def trial(c, f, b, kind, limit, early_tight, heat=False, *, origin_tail=False, radius_bits=20):
     shape = f.velocity(1,b)
     base = {key:c.scale_vector(vec,A) for key,vec in shape.items()}
     c.require((0,(0,0,0)) not in base, "nonzero mean")
@@ -68,7 +89,7 @@ def trial(c, f, b, kind, limit, early_tight, heat=False):
     c.require(sample == 4*b, "displaced sensor calibration")
     expected = "growth" if sample < 0 else "decay"
 
-    # Change predictor at t=8*DT in unit time, continuously from the same base.
+    switch = 0 if origin_tail else 8
     increment = {}
     if kind == "linear":
         q, _ = c.two_pi_bounds()
@@ -83,12 +104,12 @@ def trial(c, f, b, kind, limit, early_tight, heat=False):
     scale = ref["outward_pair"]
     for epoch in range(limit):
         poly = dict(base)
-        if epoch >= 8 and increment:
-            c.add_scaled(poly, increment, epoch-8)
+        if epoch >= switch and increment:
+            c.add_scaled(poly, increment, epoch-switch)
             c.add_scaled(poly, increment, 1, degree_offset=1)
         start = {k:v for k,v in poly.items() if k[0] == 0}
         c.require(start == endpoint, "unpaid candidate jump")
-        radius = Q(2**epoch,128) if epoch <= 8 and not early_tight else paid_radius(c, poly, eta)
+        radius = Q(2**epoch,128) if epoch <= 8 and not early_tight else paid_radius(c, poly, eta, radius_bits)
         binding = ref["context"](b, epoch)
         row = {"window":epoch+1, "time":list(binding[-2:]), "eta":str(eta),
                "rho":None if radius is None else str(radius)}
@@ -102,8 +123,10 @@ def trial(c, f, b, kind, limit, early_tight, heat=False):
             break
         row["residual_upper"] = str(ref["upward"](report[1]))
         row["unrepresented_candidate_A3_tail_upper"] = str(radius)
-        drift = max(epoch-7,0) * c.majorant(increment)
+        drift = max(epoch+1-switch,0) * c.majorant(increment)
         effective = radius + drift
+        if origin_tail:
+            row["far_tail"] = far_tail(c, poly, radius, effective)
         bounds = rate_enclosure(c, work, loss, effective)
         row["rate_interval"] = scale(*bounds)
         row["drift_A3_upper"] = str(ref["upward"](drift))
@@ -136,7 +159,15 @@ def main():
                    help='apply the sufficient radius selection from the initial slab')
     p.add_argument("--compare-endpoint", action="store_true",
                    help="repeat the paid chain with the certified mean-zero endpoint rule")
+    p.add_argument("--origin-tail", action="store_true",
+                   help="use the full affine predictor from time zero and bound its unresolved tail")
+    p.add_argument("--fine-radius", action="store_true",
+                   help="round sufficient origin-tail radii up on the finer 2^-40 lattice")
     args = p.parse_args()
+    if args.origin_tail and (args.predictor != "linear" or not args.early_tight or args.compare_endpoint):
+        p.error("--origin-tail requires the linear early-tight whole-tube route")
+    if args.fine_radius and not args.origin_tail:
+        p.error("--fine-radius requires --origin-tail")
     c, f = ref["load_pinned"](args.pr22_scripts)
     grids = {str(k):ref["positions"](k) for k in (32,256,512)}
     c.require(grids == {"32":None, "256":(1,2,0), "512":(2,4,0)}, "fixed sensor layout")
@@ -144,8 +175,12 @@ def main():
               "predictor":args.predictor, "cap":args.max_windows}
     if args.early_tight:
         result["early_tight"] = True
+    radius_bits = 40 if args.fine_radius else 20
+    if args.origin_tail:
+        result.update(affine_from_window=1, radius_bits=radius_bits)
     for name, b in (("trajectory",Q(-1,4)), ("matched_control",Q(1,4))):
-        result[name] = trial(c,f,b,args.predictor,args.max_windows,args.early_tight)
+        result[name] = trial(c,f,b,args.predictor,args.max_windows,args.early_tight,
+                             origin_tail=args.origin_tail, radius_bits=radius_bits)
     if args.compare_endpoint:
         result["heat_endpoint"] = {name:trial(c,f,b,args.predictor,args.max_windows,args.early_tight,heat=True)
                                    for name,b in (("trajectory",Q(-1,4)),("matched_control",Q(1,4)))}

@@ -47,7 +47,12 @@ def replay(repo, baseline, receipt, trusted):
                cmd[:-1] == horizon_prefix and cmd[-1] in {str(k) for k in range(1,25)})
     moment_prefix = ["python3","-IB",MOMENTS,"--pr22-scripts","baseline/scripts","--predictor"]
     moment_cmd = cmd
-    for flag in ("--compare-endpoint", "--early-tight"):
+    if isinstance(cmd, list) and ("--origin-tail" in cmd or "--fine-radius" in cmd):
+        origin = moment_prefix + ["linear", "--max-windows"]
+        choices = [origin + [str(n), "--early-tight", "--origin-tail"] + fine
+                   for n in range(9,33) for fine in ([], ["--fine-radius"])]
+        need(cmd in choices, "unregistered origin-tail configuration")
+    for flag in ("--fine-radius", "--origin-tail", "--compare-endpoint", "--early-tight"):
         if isinstance(moment_cmd, list) and moment_cmd[-1:] == [flag]:
             moment_cmd = moment_cmd[:-1]
     moments = (isinstance(moment_cmd,list) and len(moment_cmd) == len(moment_prefix)+3 and
