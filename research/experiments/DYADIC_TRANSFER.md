@@ -76,3 +76,5 @@ python3 -IB research/experiments/dyadic_transfer.py --pr22-scripts baseline/scri
 ```
 
 Mount PR22 revision `8e70480ad30004b945cd57077e871f890de58fcd` as `baseline/`. The checks use full Fourier data and the stated initial shear bounds. They introduce no new sensor readings.
+
+[Dyadic enstrophy sum, shell observation and cutoff-256 comparison](DYADIC_SUM.md)
