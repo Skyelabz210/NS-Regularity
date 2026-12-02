@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independently replay the three initial public experiments using immutable Git blobs."""
+"""Replay registered public experiments using immutable Git blobs."""
 import argparse
 import hashlib
 import json
@@ -14,6 +14,7 @@ from controller import Reject, hexstr, need
 EXP = "research/experiments/"
 DIV = EXP + "signed_division.py"
 WINDOW = EXP + "pr22_windows.py"
+HORIZON = EXP + "horizon.py"
 PR22 = "8e70480ad30004b945cd57077e871f890de58fcd"
 BASE_DEPS = ("scripts/verify_continuation.py", "scripts/verify_stretching_observation.py")
 
@@ -40,9 +41,14 @@ def replay(repo, baseline, receipt, trusted):
     need(r["repo"]=="NS-Regularity", "unsupported repository")
     division = cmd == ["python3","-IB",DIV,EXP+"signed_division.json"]
     window = cmd in (["python3","-IB",WINDOW,"--pr22-scripts","baseline/scripts","--task",t] for t in ("binding","restart"))
-    need(division or window, "unregistered command")
+    horizon_prefix = ["python3","-IB",HORIZON,"--pr22-scripts","baseline/scripts","--max-windows"]
+    horizon = (isinstance(cmd, list) and len(cmd) == len(horizon_prefix)+1 and
+               cmd[:-1] == horizon_prefix and cmd[-1] in {str(k) for k in range(1,25)})
+    need(division or window or horizon, "unregistered command")
     files = [DIV, EXP+"signed_division.json"] if division else [WINDOW, *BASE_DEPS]
-    if window:
+    if horizon:
+        files.append(HORIZON)
+    if window or horizon:
         need(r["baseline"] == PR22, "PR22 baseline required")
     need(set(files)==set(r["dependencies"]), "dependency closure mismatch")
     need(r["input_artifact"] in files and r["input_sha256"]==r["dependencies"][r["input_artifact"]], "input digest")
