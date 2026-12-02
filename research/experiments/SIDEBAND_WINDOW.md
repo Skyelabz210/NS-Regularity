@@ -70,3 +70,5 @@ python3 -IB research/experiments/sideband_window.py --pr22-scripts baseline/scri
 ```
 
 The separate `--task budget` experiment encloses integrated nonlinear work and viscous loss for the same pair. Under this normalization the loss is $2(2\pi)^2d{\cal E}_q$ per unit time. On a panel $[a,b]$ use $a\max(0,1-a_+^2db)$ for the lower heat-time factor and $R(b)$ for the uniform error. The positive-part lower amplitude and uniform upper amplitude bound the energy at every time in that panel. Integrate the resulting intervals to bound viscous loss. The time integral of nonlinear work equals endpoint enstrophy plus the accumulated viscous loss.
+
+The [work budget and second interaction on a fixed trajectory](FIXED_SIDEBAND.md) compare the signed forcing directly with the endpoint balance.
