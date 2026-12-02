@@ -53,3 +53,5 @@ python3 -IB research/experiments/dyadic_sum.py --pr22-scripts baseline/scripts -
 ```
 
 The next independent ticket uses `dyadic_sum.py --pr22-scripts baseline/scripts --task carry`. It inherits the entire exponential-weighted spectrum at the populated restart and compares two certified tree sums on the same elapsed time. The geometric and Catalan bounds use identical shell observations. No finite support is reimposed at the incoming endpoint.
+
+[Full weighted restart and accumulated signed work](WEIGHTED_RESTART.md)

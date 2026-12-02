@@ -57,6 +57,10 @@ def replay(repo, baseline, receipt, trusted):
     sum_path = EXP + "dyadic_sum.py"
     sum_cmd = cmd in (["python3","-IB",sum_path,"--pr22-scripts","baseline/scripts","--task",task]
                       for task in ("sum","carry"))
+    work_path = EXP + "restart_work.py"
+    work_cmd = cmd in (["python3","-IB",work_path,"--pr22-scripts","baseline/scripts","--task",task]
+                       for task in ("balance","third-slab"))
+    sum_cmd = sum_cmd or work_cmd
     dyadic = dyadic or sum_cmd
     horizon_prefix = ["python3","-IB",HORIZON,"--pr22-scripts","baseline/scripts","--max-windows"]
     horizon = (isinstance(cmd, list) and len(cmd) == len(horizon_prefix)+1 and
@@ -80,6 +84,8 @@ def replay(repo, baseline, receipt, trusted):
         files.append(HORIZON)
     if moments:
         files.append(MOMENTS)
+    if work_cmd:
+        files.append(work_path)
     if sum_cmd:
         files.append(sum_path)
     if dyadic:
