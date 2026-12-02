@@ -50,7 +50,16 @@ def rate_enclosure(c, work, loss, radius):
     return tuple(x/A**2 for x in (transfer[0]-viscous[1], transfer[1]-viscous[0]))
 
 
-def trial(c, f, b, kind, limit, early_tight):
+def endpoint_bound(c, eta, radius, report):
+    """Mean-zero endpoint rule from NS_CONTINUATION_CERTIFICATE.md, in unit variables."""
+    size, residual = report
+    q, eps = c.two_pi_bounds()
+    decay = 1/(1+(q-eps)**2*DT)
+    bound = decay*eta + DT*residual + SMOOTHING*(2*size*radius + radius**2)
+    return min(radius, c.round_up(bound, 2**96))
+
+
+def trial(c, f, b, kind, limit, early_tight, heat=False):
     shape = f.velocity(1,b)
     base = {key:c.scale_vector(vec,A) for key,vec in shape.items()}
     c.require((0,(0,0,0)) not in base, "nonzero mean")
@@ -111,7 +120,10 @@ def trial(c, f, b, kind, limit, early_tight):
             reason = "signed_rate_enclosure_contains_zero"
             break
         c.require(expected == row["decision"] == row["oracle"], "certified sensor disagreement")
-        eta, endpoint = radius, c.end_field(poly)
+        eta = endpoint_bound(c, eta, radius, report) if heat else radius
+        if heat:
+            row["endpoint_A3_upper"] = str(eta)
+        endpoint = c.end_field(poly)
     return {"b":str(b), "stop":reason, "rows":rows}
 
 
@@ -122,6 +134,8 @@ def main():
     p.add_argument("--max-windows", type=int, choices=range(9,33), required=True)
     p.add_argument('--early-tight', action='store_true',
                    help='apply the sufficient radius selection from the initial slab')
+    p.add_argument("--compare-endpoint", action="store_true",
+                   help="repeat the paid chain with the certified mean-zero endpoint rule")
     args = p.parse_args()
     c, f = ref["load_pinned"](args.pr22_scripts)
     grids = {str(k):ref["positions"](k) for k in (32,256,512)}
@@ -132,6 +146,9 @@ def main():
         result["early_tight"] = True
     for name, b in (("trajectory",Q(-1,4)), ("matched_control",Q(1,4))):
         result[name] = trial(c,f,b,args.predictor,args.max_windows,args.early_tight)
+    if args.compare_endpoint:
+        result["heat_endpoint"] = {name:trial(c,f,b,args.predictor,args.max_windows,args.early_tight,heat=True)
+                                   for name,b in (("trajectory",Q(-1,4)),("matched_control",Q(1,4)))}
     print(json.dumps(result,sort_keys=True,separators=(",",":")))
 
 

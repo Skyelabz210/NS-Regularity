@@ -49,3 +49,23 @@ python3 -IB research/experiments/horizon_moments.py --pr22-scripts baseline/scri
 With the default radii through window 9 and the affine predictor starting there, the target first loses its certified sign at window 19 (interval [−0.049, 11.964]). The control first loses its sign at window 21 ([−22.130, 2.215]). The residual, occupancy, and quantization checks pass. The target's window 19 residual is at most 109.504 in unit-scale coordinates, while the preceding paid radius is already 11678177/262144. [Verified affine-predictor receipt](../control/receipts/ccb753706aa2eb63475c5e293eae788a816aadfdbde6bcc67632749633f3d6aa.json)
 
 To test how much of this uncertainty came from the early radius policy, append `--early-tight` to the command. This repeats the entire chain from the exact initial field and uses the same sufficient dyadic radius selection on every window. The predictor, physical windows, sensor, and full-state observable remain fixed. Every restart pays the preceding accepted radius in full. A smaller radius at window 19 may only be used after the entire alternative chain through window 18 has passed.
+
+
+The alternative chain certifies **24 consecutive windows** for both predictors and both phases. The last physical time is $24\,2^{-48}=3\,2^{-45}$. For the affine predictor, the target has rate [5.699, 6.216] on window 19 and the control has rate [−10.487, −9.428] on window 21. Thus the two apparent sign losses under the default incoming radii were resolved by changing only the radius-selection policy over a chain recomputed from time zero.
+
+| Predictor, tighter tubes throughout | Target at window 24 | Matched control at window 24 |
+|---|---:|---:|
+| Constant | [4.414, 7.502] | [−11.547, −8.369] |
+| Affine from window 9 | [4.510, 7.406] | [−11.448, −8.468] |
+
+Each 24-window paired run used 48 logical displaced scalar observations, 288 primary and 48 sister projections. The two finer layouts share the same physical site. The coarse layout remains ambiguous. These cost counts exclude Fourier-oracle and verifier work; the receipts report runtime separately. [Constant receipt](../control/receipts/ad2730a62dcd8595302eec08f2abe1dba5e5991752805e79e95cef8cb4788f8f.json) · [Affine receipt](../control/receipts/0f2a1919e31c15779d63dc9db9cdb36588f01df86950e62cbdd9f180d7ea98a2.json)
+
+### Which part of the restart estimate grows?
+
+The full-tube self-map test requires $(1-2aV)\rho\ge\eta+\delta R+a\rho^2$. For the constant candidate $V=76200$ on both branches and $a=2^{-19}$. Thus charging the entire tube to the next interval implies $\eta_{\rm next}=\rho\ge(32768/23243)\eta$ whenever $\eta>0$. The sufficient tube must eventually cross any fixed error threshold if this rule continues to accept windows indefinitely. This is a property of this proof procedure; it says nothing about growth of the actual velocity error.
+
+The next paired experiment changes only what is carried at the endpoint. Both chains start at the same exact datum and retain the same slab tests and time grid. One charges the whole tube. The other charges the upper bound computed using the mean-zero heat multiplier, the full residual and the nonlinear error integral; its exact value is written in every accepted row and becomes the next input. The implementation was cross-checked on both nine-window smoke chains against the pinned repository's endpoint verifier. [Endpoint bound](../../consolidated/NS_CONTINUATION_CERTIFICATE.md#error-at-the-interval-endpoint)
+
+```sh
+python3 -IB research/experiments/horizon_moments.py --pr22-scripts baseline/scripts --predictor linear --max-windows 32 --early-tight --compare-endpoint
+```

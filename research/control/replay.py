@@ -46,7 +46,10 @@ def replay(repo, baseline, receipt, trusted):
     horizon = (isinstance(cmd, list) and len(cmd) == len(horizon_prefix)+1 and
                cmd[:-1] == horizon_prefix and cmd[-1] in {str(k) for k in range(1,25)})
     moment_prefix = ["python3","-IB",MOMENTS,"--pr22-scripts","baseline/scripts","--predictor"]
-    moment_cmd = cmd[:-1] if isinstance(cmd,list) and cmd[-1:] == ["--early-tight"] else cmd
+    moment_cmd = cmd
+    for flag in ("--compare-endpoint", "--early-tight"):
+        if isinstance(moment_cmd, list) and moment_cmd[-1:] == [flag]:
+            moment_cmd = moment_cmd[:-1]
     moments = (isinstance(moment_cmd,list) and len(moment_cmd) == len(moment_prefix)+3 and
                moment_cmd[:len(moment_prefix)] == moment_prefix and moment_cmd[-3] in ("constant","linear") and
                moment_cmd[-2] == "--max-windows" and moment_cmd[-1] in {str(k) for k in range(9,33)})
