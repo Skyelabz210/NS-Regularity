@@ -69,3 +69,5 @@ The next ticket tests the first interaction with the PR22 background. At the ini
 ```sh
 python3 -IB research/experiments/scale_collision.py --pr22-scripts baseline/scripts --task sideband
 ```
+
+The [finite-time sideband experiment](SIDEBAND_WINDOW.md) pays the nonlinear remainder on the same compensated data with a matched empty-mode control.

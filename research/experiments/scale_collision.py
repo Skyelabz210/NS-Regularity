@@ -123,12 +123,12 @@ def heat_only(c):
     return rows
 
 
-def sideband(c, f):
+def sideband(c, f, frequencies=FREQUENCIES):
     """Initial curvature of enstrophy in one previously empty conjugate mode pair."""
     rows = []
     for b in (Q(-1,4), Q(1,4)):
         base = {key:c.scale_vector(v,A) for key,v in f.velocity(1,b).items()}
-        for n in FREQUENCIES:
+        for n in frequencies:
             # The three low shear amplitudes can be irrational. Check by support
             # that none enters either derivative before omitting those terms.
             low = {(0,sign*k,0) for k in FIXED for sign in (-1,1)}
