@@ -15,6 +15,7 @@ EXP = "research/experiments/"
 DIV = EXP + "signed_division.py"
 WINDOW = EXP + "pr22_windows.py"
 HORIZON = EXP + "horizon.py"
+MOMENTS = EXP + "horizon_moments.py"
 PR22 = "8e70480ad30004b945cd57077e871f890de58fcd"
 BASE_DEPS = ("scripts/verify_continuation.py", "scripts/verify_stretching_observation.py")
 
@@ -44,11 +45,17 @@ def replay(repo, baseline, receipt, trusted):
     horizon_prefix = ["python3","-IB",HORIZON,"--pr22-scripts","baseline/scripts","--max-windows"]
     horizon = (isinstance(cmd, list) and len(cmd) == len(horizon_prefix)+1 and
                cmd[:-1] == horizon_prefix and cmd[-1] in {str(k) for k in range(1,25)})
-    need(division or window or horizon, "unregistered command")
+    moment_prefix = ["python3","-IB",MOMENTS,"--pr22-scripts","baseline/scripts","--predictor"]
+    moments = (isinstance(cmd, list) and len(cmd) == len(moment_prefix)+3 and
+               cmd[:len(moment_prefix)] == moment_prefix and cmd[-3] in ("constant","linear") and
+               cmd[-2] == "--max-windows" and cmd[-1] in {str(k) for k in range(9,33)})
+    need(division or window or horizon or moments, "unregistered command")
     files = [DIV, EXP+"signed_division.json"] if division else [WINDOW, *BASE_DEPS]
     if horizon:
         files.append(HORIZON)
-    if window or horizon:
+    if moments:
+        files.append(MOMENTS)
+    if window or horizon or moments:
         need(r["baseline"] == PR22, "PR22 baseline required")
     need(set(files)==set(r["dependencies"]), "dependency closure mismatch")
     need(r["input_artifact"] in files and r["input_sha256"]==r["dependencies"][r["input_artifact"]], "input digest")

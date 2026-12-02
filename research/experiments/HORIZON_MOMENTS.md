@@ -1,0 +1,45 @@
+# High-frequency sign at the ninth restart
+
+This experiment continues the [PR22 high-pass fixture](PR22_WINDOWS.md) on the same smooth datum ($b=-1/4$, $n=32$, $\nu=1$) and its separate $b=+1/4$ control. The physical cutoff is $|k|>64$, the displaced site is $(1/256,1/128,0)$, and each physical time window has width $2^{-48}$. The finer layouts observe the same physical site. The unit-scale candidate and all residual and radius bounds use $U$, where $u(x,t)=nU(nx,n^2t)$.
+
+## Frozen control
+
+The original 16-window request employed a stop rule. Windows 1–8 give opposite certified signs. In window 9 the full residual slab, high-band occupancy and quantizer all pass. At the same inherited $\eta=1$ and tube radius $\rho=2$, its outward intervals are $[-5.578,17.494]$ for the target and $[-21.494,1.578]$ for the matched control. Both contain zero. The classifier still returns growth and decay. Windows 10–16 are skipped by this rule. [Immutable receipt](../control/receipts/43dc588a113eec732501c7987e1fc904e16b791a0e7bce6c4f17df06ab7a5515.json)
+
+## A sharper enclosure with the same observations
+
+Let $H$ be the fixed physical high pass, which becomes $|k|>2$ in unit variables, and let $L=-\Delta/(2\pi)^2$. In this paragraph gradients and the convection operator omit their $2\pi$ factors. Use $f=400(v+bw)$ as in PR22. The reference bounds are
+
+$$
+\|LH f\|_2=\sqrt{2}\,400\le566,\qquad
+\|f\|_\infty\le500,\qquad \|\nabla f\|_2=400 .
+$$
+
+The first and third follow by Parseval on the two shells. For the second, each base vector $v,w$ has pointwise length at most 1. For instance $\sin^2X\cos^2Y+\cos^2X\sin^2Y$ is a convex combination of $\cos^2Y$ and $\sin^2Y$.
+
+The exact velocity and candidate have mean zero. For their difference $e$ with $\|e\|_{A_3}\le r$, the least nonzero weight is 8. Thus $\|e\|_\infty\le d=r/8$, $\|\nabla e\|_2\le d$ and $\|LH e\|_2\le h=4r/27$. The last two inequalities use the bounds for $s/(1+s)^3$ and $s^2/(1+s)^3$ at $s=|k|_1$. Hölder and the norm-one Leray projector bound the absolute trilinear pairing by the product of the high-pass Laplacian $L^2$ norm, advecting velocity $L^\infty$ norm and advected gradient $L^2$ norm. Expanding all error terms, the transfer error is at most
+
+$$
+((566+h)(500+d)(400+d)-566\cdot500\cdot400)/(2\pi).
+$$
+
+The viscous loss error is at most $(1132+h)h$. These are in unit variables with the common $(2\pi)^4$ removed. Dividing by $400^2$ gives the same dimensionless enstrophy rate as the frozen run. The centers are computed independently by full Fourier convolution and exact squared Laplacian norm. All reported endpoints are rounded outwards.
+
+At window 9, changing just this estimate yields **[5.769, 6.146]** and **[−10.146, −9.769]**. Thus the earlier loss of sign was enclosure width. No change to the physical datum, radius, observable, operator or sensor is required at that window.
+
+## Carrying the enclosure onwards
+
+The first nine window radii match the frozen policy. For subsequent windows write $V=\|p\|_{A_3}$ (or its computable upper bound) and $R$ for the full residual bound on the local candidate $p$. The existing slab verifier checks the candidate afresh. To select a sufficient trial radius put $B=512$, $a=2^{-19}$, $\delta=2^{-38}$ in unit time. Round $(\eta+\delta R)/(1-a(2V+B))$ upwards to the $2^{-20}$ lattice if the denominator is positive and the result fits $(0,B]$. Then $a\rho^2\le aB\rho$. This is a radius selection rule; acceptance requires every pinned slab inequality. Every accepted radius is charged in full to the next window. The test checks candidate continuity at every restart.
+
+The optional linear predictor switches at the start of window 9 with the same inherited error. From that point it follows the affine approximation $f+(\tau-\tau_8)g$, where $g$ is the full initial Navier–Stokes derivative computed at $f$ with the pinned rational approximation to $2\pi$. All convolution modes are retained. The rational predictor is tested against the *physical* residual including the separate $\pi$ enclosure. To compare its physical observables to the same exact center $f$, add its maximum $A_3$ drift from $f$ to the slab error before applying the signed-rate, occupancy and quantization bounds. This drift is zero for the constant candidate. Errors outside the candidate support are at most the certified slab radius.
+
+Each attempted window with a decidable sensor uses one site, six primary projections and one sister projection per branch. Quantization is certified on the true solution by its interval around the candidate. The full Fourier calculation and the sensor both use the declared source, sign calibration and time window. These are offline certificates and logical query counts.
+
+With the constant predictor, all 16 windows have certified signs. The final window $[15\,2^{-48},2^{-44}]$ has normalized rates **[3.842, 8.073]** and **[−12.073, −3.921]**. This finite-horizon estimate leaves control at arbitrary restarts and general data open.
+
+Run from the review branch with a separate PR22 checkout mounted at `baseline`:
+
+```sh
+python3 -IB research/experiments/horizon_moments.py --pr22-scripts baseline/scripts --predictor constant --max-windows 16
+python3 -IB research/experiments/horizon_moments.py --pr22-scripts baseline/scripts --predictor linear --max-windows 24
+```
