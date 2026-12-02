@@ -20,6 +20,7 @@ The copies preserve exact upstream Git blob SHA values and existing module conte
 
 ## Documentation
 
+- [Continuum vortex stretching and grid observations](STRETCHING_OBSERVATION.md) gives an exact signed CRAM readout and a short-time continuum test on two flows with identical grid histories.
 - [CLAIM_AUDIT.md](CLAIM_AUDIT.md): results, assumptions and mathematical counterchecks.
 - [SOURCE_PROVENANCE.md](SOURCE_PROVENANCE.md): GitHub sources, branch/commit evidence and archive intake.
 - [INTEGRATION_DAG.md](INTEGRATION_DAG.md): executable dependency ordering.
