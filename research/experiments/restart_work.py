@@ -77,12 +77,8 @@ def third(p, outgoing, beta):
             "terminal_norm_upper":bound(short),"third_slab":{k:bound(v) for k,v in limits.items()}}
 
 
-def main():
-    parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--pr22-scripts",required=True,type=Path)
-    parser.add_argument("--task",required=True,choices=("balance","third-slab"))
-    args=parser.parse_args()
-    c,f=ref["load_pinned"](args.pr22_scripts)
+def report(scripts,task):
+    c,f=ref["load_pinned"](scripts)
     profiles=experiment["profiles"](c,f)
     carry=experiment["carry"](profiles)
     summed=experiment["summed"](c,f,profiles)
@@ -156,7 +152,7 @@ def main():
             check(low>0 and hi>=low,"selected-family balance")
             result["selected_restart_work"]=[bound(low,False),bound(hi)]
             result["selected_restart_loss_upper"]=bound(selected_loss)
-        if args.task=="third-slab":
+        if task=="third-slab":
             fresh=third(p,outgoing,beta)
             # The second switch at b transfers the annulus (256,512] into the low side.
             # Its upper enclosure already includes every populated pair at b.
@@ -168,9 +164,16 @@ def main():
     ref["rejected"](lambda:read(f,pos[0],neg[1]))
     check(Q(results["compensated"]["cumulative_work"][0])>Q(results["low-only"]["cumulative_work"][1]),
           "whole-exterior signed work controls overlap")
-    print(json.dumps({"task":args.task,"physical_switch":str(a/ref["N"]**2),"physical_end_of_restart":str(b/ref["N"]**2),
-                      "threshold":str(THRESHOLD),"controls":{"cross_source":"rejected","separate_exact_shear":shear_control()},"profiles":results},
-                     sort_keys=True,separators=(",",":")))
+    return {"task":task,"physical_switch":str(a/ref["N"]**2),"physical_end_of_restart":str(b/ref["N"]**2),
+                      "threshold":str(THRESHOLD),"controls":{"cross_source":"rejected","separate_exact_shear":shear_control()},"profiles":results}
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--pr22-scripts",required=True,type=Path)
+    parser.add_argument("--task",required=True,choices=("balance","third-slab"))
+    args=parser.parse_args()
+    print(json.dumps(report(args.pr22_scripts,args.task),sort_keys=True,separators=(",",":")))
 
 
 if __name__=="__main__":

@@ -60,6 +60,10 @@ def replay(repo, baseline, receipt, trusted):
     work_path = EXP + "restart_work.py"
     work_cmd = cmd in (["python3","-IB",work_path,"--pr22-scripts","baseline/scripts","--task",task]
                        for task in ("balance","third-slab"))
+    coverage_path = EXP + "restart_coverage.py"
+    coverage = cmd in (["python3","-IB",coverage_path,"--pr22-scripts","baseline/scripts","--task",task]
+                       for task in ("reblock","refresh"))
+    work_cmd = work_cmd or coverage
     sum_cmd = sum_cmd or work_cmd
     dyadic = dyadic or sum_cmd
     horizon_prefix = ["python3","-IB",HORIZON,"--pr22-scripts","baseline/scripts","--max-windows"]
@@ -84,6 +88,8 @@ def replay(repo, baseline, receipt, trusted):
         files.append(HORIZON)
     if moments:
         files.append(MOMENTS)
+    if coverage:
+        files.append(coverage_path)
     if work_cmd:
         files.append(work_path)
     if sum_cmd:

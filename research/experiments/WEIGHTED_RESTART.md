@@ -59,3 +59,5 @@ python3 -IB research/experiments/restart_work.py --pr22-scripts baseline/scripts
 ~~~
 
 The next ticket uses `restart_work.py --pr22-scripts baseline/scripts --task third-slab`. It advances from $b$ at cutoff 512, compares a full elapsed step with a quarter step, and includes the second switch annulus $(256,512]$ with its certified uncertainty.
+
+[Cutoff 512, full-stride coverage and signed switches](RESTART_COVERAGE.md)
