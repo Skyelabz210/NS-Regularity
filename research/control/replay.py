@@ -66,6 +66,10 @@ def replay(repo, baseline, receipt, trusted):
     endpoint_path = EXP + "unweighted_endpoint.py"
     endpoint = cmd in (["python3","-IB",endpoint_path,"--pr22-scripts","baseline/scripts","--task",task]
                        for task in ("inherit","heat-radius","split-reset"))
+    tail_path = EXP + "fixed_radius_tail.py"
+    tail = cmd in (["python3","-IB",tail_path,"--pr22-scripts","baseline/scripts","--task",task]
+                   for task in ("controls","guard-scan"))
+    endpoint = endpoint or tail
     coverage = coverage or endpoint
     work_cmd = work_cmd or coverage
     sum_cmd = sum_cmd or work_cmd
@@ -92,6 +96,8 @@ def replay(repo, baseline, receipt, trusted):
         files.append(HORIZON)
     if moments:
         files.append(MOMENTS)
+    if tail:
+        files.append(tail_path)
     if endpoint:
         files.append(endpoint_path)
     if coverage:

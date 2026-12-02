@@ -65,3 +65,5 @@ For the two admitted sources the decoded midpoint upper is identical, and this p
 The next runnable experiment is **--task split-reset**. At the same populated midpoint it keeps the target radius $s=1.21$ or $1.55$. It takes the independently enclosed polynomial centre $P$ and unweighted error $\eta$, and inherits the *larger* weight $R>s$ with bound $H_R$ from the earlier certified reblocking at the same physical time. For each integer $1\le K\le128$ the tested inequality is
 $$ W_s(U)\le \sum_{|k|\le K} s^{\lceil |k|\rceil}|\widehat P(k)|+s^K\eta+(s/R)^K H_R .$$
 The last term must be supplied even when the finite centre has empty bands. The ticket compares the smallest of those certified upper bounds with Hölder using the same $H_R$ and the signed midpoint packet, then advances the identical elapsed stride. Counts of retained coefficients and the split of uncertainty are recorded. Such a reset still depends on upstream evidence at a stronger radius.
+
+[Fixed-radius norm renewal, stale controls and viscous tail absorption](FIXED_RADIUS_TAIL.md)
