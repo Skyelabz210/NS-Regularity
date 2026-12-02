@@ -67,3 +67,5 @@ python3 -IB research/experiments/fixed_sideband.py --pr22-scripts baseline/scrip
 ```
 
 The next ticket runs `--task populated` on $[9T/4,4T]$. It asks whether the named channel still dominates the complement and whether the same receiver again gains enstrophy after an already populated restart, retaining both remainder policies. A finite sequence of such intervals leaves arbitrary restarts and general smooth data open.
+
+The [populated restart and strict dyadic transfer](DYADIC_TRANSFER.md) give the follow-up loss budget and the first finite-time crossing of the next cutoff.

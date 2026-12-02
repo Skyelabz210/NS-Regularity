@@ -51,6 +51,9 @@ def replay(repo, baseline, receipt, trusted):
     fixed_path = EXP + "fixed_sideband.py"
     fixed = cmd in (["python3","-IB",fixed_path,"--pr22-scripts","baseline/scripts","--task",task]
                     for task in ("relay","populated"))
+    dyadic_path = EXP + "dyadic_transfer.py"
+    dyadic = cmd in (["python3","-IB",dyadic_path,"--pr22-scripts","baseline/scripts","--task",task]
+                     for task in ("doubling","next-cutoff"))
     horizon_prefix = ["python3","-IB",HORIZON,"--pr22-scripts","baseline/scripts","--max-windows"]
     horizon = (isinstance(cmd, list) and len(cmd) == len(horizon_prefix)+1 and
                cmd[:-1] == horizon_prefix and cmd[-1] in {str(k) for k in range(1,25)})
@@ -67,19 +70,21 @@ def replay(repo, baseline, receipt, trusted):
     moments = (isinstance(moment_cmd,list) and len(moment_cmd) == len(moment_prefix)+3 and
                moment_cmd[:len(moment_prefix)] == moment_prefix and moment_cmd[-3] in ("constant","linear") and
                moment_cmd[-2] == "--max-windows" and moment_cmd[-1] in {str(k) for k in range(9,33)})
-    need(division or window or horizon or moments or scale or side or fixed, "unregistered command")
+    need(division or window or horizon or moments or scale or side or fixed or dyadic, "unregistered command")
     files = [DIV, EXP+"signed_division.json"] if division else [WINDOW, *BASE_DEPS]
     if horizon:
         files.append(HORIZON)
     if moments:
         files.append(MOMENTS)
-    if fixed:
+    if dyadic:
+        files.append(dyadic_path)
+    if fixed or dyadic:
         files.append(fixed_path)
-    if side or fixed:
+    if side or fixed or dyadic:
         files.append(side_path)
-    if scale or side or fixed:
+    if scale or side or fixed or dyadic:
         files.append(scale_path)
-    if window or horizon or moments or scale or side or fixed:
+    if window or horizon or moments or scale or side or fixed or dyadic:
         need(r["baseline"] == PR22, "PR22 baseline required")
     need(set(files)==set(r["dependencies"]), "dependency closure mismatch")
     need(r["input_artifact"] in files and r["input_sha256"]==r["dependencies"][r["input_artifact"]], "input digest")

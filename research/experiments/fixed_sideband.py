@@ -76,7 +76,7 @@ def setup(c,f):
     return first, cubic, initial
 
 
-def coefficients(initial):
+def coefficients(initial, targets=(FIRST,FIRST_CONTROL,SECOND,CONTROL)):
     """Bound t^(m-1) coefficients, scaled by WEIGHT^m. Keep exact wavevectors."""
     small={1:initial}
     for m in (2,3):
@@ -97,7 +97,7 @@ def coefficients(initial):
             total+=factor*sum(x*coeff(m-j,difference(k,p)) for p,x in small[j].items())
         return multiplier(k,total,m)
     return {k:{m:Q(coeff(m,k),WEIGHT**m) for m in range(3,7)}
-            for k in (FIRST,FIRST_CONTROL,SECOND,CONTROL)}
+            for k in targets}
 
 
 def multiplier(k,total,m):
