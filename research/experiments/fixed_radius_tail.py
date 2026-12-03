@@ -57,17 +57,20 @@ def magnitude(v):
     return low,low if low**2==square else low+Q(1,GRID)
 
 
-def norm_rows(poly,s,cap=None):
+def norm_rows(poly,s,cap=None,extra_weight=None):
     rows=[]
     for (power,k),v in poly.items():
         k2=sum(t*t for t in k)
         rlo,rhi=weight(s,k2 if cap is None else min(k2,cap**2))
+        if extra_weight is not None:
+            factor = extra_weight(k)
+            rlo, rhi = rlo * factor, rhi * factor
         lo,hi=magnitude(v)
         rows.append((power,k2,rlo*lo,rhi*hi))
     return rows
 
 
-def residual_data(c,f,name,s,cap=None):
+def residual_data(c,f,name,s,cap=None,extra_weight=None):
     P,V,*_=ep["reference"](c,f,name)
     q,eps=c.two_pi_bounds()
     p=dict(P)
@@ -79,19 +82,20 @@ def residual_data(c,f,name,s,cap=None):
     c.add_scaled(defect,nonlinear,q)
     out=[Q(0)]*3
     for block,factor in ((defect,1),(lap,eps*(2*q+eps)),(nonlinear,eps)):
-        for m,_,_,hi in norm_rows(block,s,cap):
+        for m,_,_,hi in norm_rows(block,s,cap,extra_weight):
             out[m]+=factor*hi
     waves=ep["fixture"]["weights"](64) if name=="compensated" else {
         k:ep["fixture"]["BASE_WEIGHT"] for k in ep["fixture"]["FIXED"]}
-    initial_error=sum(s**k*Q(1,2**128) for k,w in waves.items()
+    initial_error=sum(s**k * (extra_weight((0,k,0)) if extra_weight else 1) * Q(1,2**128)
+                      for k,w in waves.items()
                       if ep["coverage"]["lower_root"](w,2,128)**2!=w)
     return P,V,out,initial_error,len(defect)
 
 
-def mode_bands(c,P,V,t,s,K,eta,cap=None):
+def mode_bands(c,P,V,t,s,K,eta,cap=None,extra_weight=None):
     field=dict(P)
     c.add_scaled(field,V,t)
-    rows=norm_rows(field,s,cap)
+    rows=norm_rows(field,s,cap,extra_weight)
     low=sum(x for _,k,x,_ in rows if k<=K*K)
     low_hi=sum(y for _,k,_,y in rows if k<=K*K)
     high=sum(x for _,k,x,_ in rows if k>K*K)
@@ -102,25 +106,25 @@ def mode_bands(c,P,V,t,s,K,eta,cap=None):
             "highest":max(k for _,k,_,_ in rows),"retained":sum(k<=K*K for _,k,_,_ in rows)}
 
 
-def oracle(c,f,name,s,K,cap=None):
-    P,V,res,eta,defect_terms=residual_data(c,f,name,s,cap)
+def oracle(c,f,name,s,K,cap=None,extra_weight=None):
+    P,V,res,eta,defect_terms=residual_data(c,f,name,s,cap,extra_weight)
     left=Q(0); rows={}
-    centre=mode_bands(c,P,V,left,s,K,0,cap)
-    rows[left]=(mode_bands(c,P,V,left,s,K,eta,cap),eta)
+    centre=mode_bands(c,P,V,left,s,K,0,cap,extra_weight)
+    rows[left]=(mode_bands(c,P,V,left,s,K,eta,cap,extra_weight),eta)
     envelopes=[]
     for t in (a,b,b+h,b+2*h):
         hstep=t-left
         R=sum(v*t**j for j,v in enumerate(res))
-        end=mode_bands(c,P,V,t,s,K,0,cap)
+        end=mode_bands(c,P,V,t,s,K,0,cap,extra_weight)
         large=max(centre["full"][1],end["full"][1])
         gradient=max(centre["grad"],end["grad"])
         root=ep["sums"]["sqrt_upper"](hstep)
         # Factor two gives an invariant ball only if both explicit gates pass.
         rad=Q(show(2*(eta+hstep*R)))
         check(root*(2*large+rad)<=Q(1,2) and 2*root*(large+rad)<1,"weighted residual gate")
-        envelopes.append((left,t,large,gradient,rad,end["highest"]))
+        envelopes.append((left,t,large,gradient,rad,max(centre["highest"],end["highest"])))
         eta=rad
-        rows[t]=(mode_bands(c,P,V,t,s,K,eta,cap),eta)
+        rows[t]=(mode_bands(c,P,V,t,s,K,eta,cap,extra_weight),eta)
         centre=end;left=t
     return rows,envelopes,defect_terms
 

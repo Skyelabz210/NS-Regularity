@@ -69,6 +69,10 @@ def replay(repo, baseline, receipt, trusted):
     tail_path = EXP + "fixed_radius_tail.py"
     tail = cmd in (["python3","-IB",tail_path,"--pr22-scripts","baseline/scripts","--task",task]
                    for task in ("controls","guard-scan"))
+    edge_path = EXP + "edge_guard.py"
+    edge = cmd in (["python3","-IB",edge_path,"--pr22-scripts","baseline/scripts","--task",task]
+                   for task in ("edge-split","signed-pair"))
+    tail = tail or edge
     endpoint = endpoint or tail
     coverage = coverage or endpoint
     work_cmd = work_cmd or coverage
@@ -96,6 +100,8 @@ def replay(repo, baseline, receipt, trusted):
         files.append(HORIZON)
     if moments:
         files.append(MOMENTS)
+    if edge:
+        files.append(edge_path)
     if tail:
         files.append(tail_path)
     if endpoint:

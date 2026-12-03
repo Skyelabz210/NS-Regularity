@@ -46,17 +46,21 @@ def power(s,k2):
     return low,high
 
 
-def norm(poly,s):
+def norm(poly,s,with_moment=False):
     lo=hi=Q(0)
     for (_,k),v in poly.items():
-        w=power(s,sum(n*n for n in k))
+        k2=sum(n*n for n in k)
+        w=power(s,min(k2,512**2) if with_moment else k2)
+        if with_moment:
+            factor=1+Q(min(sum(map(abs,k)),512),16)
+            w=(w[0]*factor,w[1]*factor)
         sq=end["vector_norm_squared"](v)
         vlow=Q(isqrt((sq*grid**2).__floor__()),grid)
         lo+=w[0]*vlow;hi+=w[1]*(vlow+1/Q(grid))
     return lo,hi
 
 
-def verify(c,f,name,s,K):
+def verify(c,f,name,s,K,*,with_moment=False):
     P,V,*_=end["reference"](c,f,name)
     # Recover the nonlinear time coefficients by polarization instead of
     # forming and differentiating a time-polynomial field.
@@ -67,25 +71,29 @@ def verify(c,f,name,s,K):
     q,eps=c.two_pi_bounds()
     coef1={};c.add_scaled(coef1,L1,q*q);c.add_scaled(coef1,cross,q)
     def upper(poly):
-        return norm(poly,s)[1]
+        return norm(poly,s,with_moment)[1]
     R0=eps*((2*q+eps)*upper(L0)+upper(N0))
     R1=upper(coef1)+eps*((2*q+eps)*upper(L1)+upper(cross))
     R2=(q+eps)*upper(N1)
     # Independently use the upper rounding error even for exact small shears.
-    eta=sum(s**k/Q(2**128) for k in end["fixture"]["FIXED"])
+    eta=sum(s**k*(1+Q(k,16) if with_moment else 1)/Q(2**128)
+            for k in end["fixture"]["FIXED"])
     def at(t):
         data=dict(P);c.add_scaled(data,V,t)
         return data
-    start=Q(0);bounds={}
+    start=Q(0);bounds={};ball=[]
     for t in (end["a"],end["b"],end["b"]+end["h"],end["b"]+2*end["h"]):
         dt=t-start
         eta=up(Q(4,3)*(eta+dt*(R0+t*R1+t*t*R2)))
-        lo,hi=norm(at(t),s);maxp=max(norm(at(start),s)[1],hi)
+        lo,hi=norm(at(t),s,with_moment);maxp=max(norm(at(start),s,with_moment)[1],hi)
         root=end["sums"]["sqrt_upper"](dt)
         if root*(2*maxp+eta)>Q(1,4) or 2*root*(maxp+eta)>=1:
             raise ValueError("polarized residual ball failed")
         bounds[t]=(lo-eta,hi+eta)
+        ball.append(eta)
         start=t
+    if with_moment:
+        return ball
     b=end["b"];m=b+end["h"]
     report={"midpoint":list(map(str,bounds[m])),"minimum_rise":str(bounds[m][0]-bounds[b][1])}
     if bounds[m][0]<=bounds[b][1]:raise ValueError("rise unresolved")

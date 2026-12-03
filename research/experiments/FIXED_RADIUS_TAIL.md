@@ -57,3 +57,5 @@ python3 -IB research/experiments/verify_fixed_radius_tail.py --pr22-scripts base
 ~~~
 
 The next runnable ticket uses **--task guard-scan** to find the first passing integer guard between the original cutoff and 512 on each trajectory with the same conservative low data and barrier. It records the first failing condition by guard and the full signed lattice count at the first successful guard. This tests sufficiency and observation burden, not an optimal cutoff for the equation.
+
+The completed cutoff scan and the frequency-localized forcing comparison are in [Which low modes can force the tail?](EDGE_GUARD.md).
