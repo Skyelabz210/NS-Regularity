@@ -94,8 +94,13 @@ def replay(repo, baseline, receipt, trusted):
     moments = (isinstance(moment_cmd,list) and len(moment_cmd) == len(moment_prefix)+3 and
                moment_cmd[:len(moment_prefix)] == moment_prefix and moment_cmd[-3] in ("constant","linear") and
                moment_cmd[-2] == "--max-windows" and moment_cmd[-1] in {str(k) for k in range(9,33)})
-    need(division or window or horizon or moments or scale or side or fixed or dyadic, "unregistered command")
+    pair_script, pair_input = EXP+"phase_pair.py", EXP+"phase_pair.json"
+    pair = cmd in (["python3","-IB",pair_script,pair_input,"--task",task]
+                   for task in ("audit","contrast","adjacent-donor"))
+    need(pair or division or window or horizon or moments or scale or side or fixed or dyadic, "unregistered command")
     files = [DIV, EXP+"signed_division.json"] if division else [WINDOW, *BASE_DEPS]
+    if pair:
+        files = [pair_script, pair_input]
     if horizon:
         files.append(HORIZON)
     if moments:

@@ -71,3 +71,5 @@ python3 -IB research/experiments/edge_guard.py --pr22-scripts baseline/scripts -
 python3 -IB research/experiments/verify_edge_guard.py --pr22-scripts baseline/scripts --results edge-split.json
 python3 -IB research/experiments/edge_guard.py --pr22-scripts baseline/scripts --task signed-pair
 ~~~
+
+The completed phase-pair comparison and independent endpoint calculation are in [Phase controls for one populated Fourier pair](PHASE_PAIR.md).

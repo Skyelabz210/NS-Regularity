@@ -1,0 +1,9 @@
+{
+  "J": 256,
+  "viscosity": 1,
+  "duration": "1/536870912",
+  "shear_coefficient": "1/2",
+  "donor_coefficient": "1/2",
+  "base_receiver": "1/2",
+  "contrast_receiver": "1/16384"
+}
