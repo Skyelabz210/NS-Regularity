@@ -20,6 +20,7 @@ The copies preserve exact upstream Git blob SHA values and existing module conte
 
 ## Documentation
 
+- [A finite return through three-dimensional vortex stretching](n32-vortex-return/README.md) gives the N32 source chart, the positive-time four-site observation, proofs and the complete signed return tape.
 - [CLAIM_AUDIT.md](CLAIM_AUDIT.md): results, assumptions and mathematical counterchecks.
 - [SOURCE_PROVENANCE.md](SOURCE_PROVENANCE.md): GitHub sources, branch/commit evidence and archive intake.
 - [INTEGRATION_DAG.md](INTEGRATION_DAG.md): executable dependency ordering.
