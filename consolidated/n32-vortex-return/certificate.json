@@ -1,0 +1,67 @@
+{
+  "schema": "n32-vortex-return-certificate-v1",
+  "M": 30030,
+  "primary_basis": [
+    2,
+    3,
+    5,
+    7,
+    11,
+    13
+  ],
+  "period_after_adjacent": 901830930,
+  "signed_sources": 60061,
+  "normalized_time": "1/256",
+  "linear_gain": "49939711/12884901888",
+  "fifth_jet_solution_radius": "1/8589934592",
+  "uniform_linear_observation_error_bound": "12219589/104497585103831040",
+  "jet_majorants": [
+    "13/2",
+    "17",
+    "887/32",
+    "12289/256",
+    "119045189/1216512",
+    "5811045689/26542080"
+  ],
+  "residual_majorant": "413291998262394613035327283611480907/135916532854877428218401845462405965309542400",
+  "fractional_bits": 23,
+  "maximum_integer_decoding_error": "567909253639/1227318337536",
+  "certified_signed_word_range": [
+    -32513,
+    32513
+  ],
+  "fixed_width_signed_payload_bits": 16,
+  "fifth_order_singletons": 59943,
+  "fifth_order_straddling_a_threshold": 118,
+  "sixth_order_exact_words_decoded": 60061,
+  "sixth_order_solution_radius": "1/1099511627776",
+  "sixth_order_residual_majorant": "3317669200544903853119100425584506872344071179821/109485154818029133500396250653973771240753147140893782835200",
+  "minimum_distance_to_sensor_threshold": "316550202962269285927/339588908318721192282921369600000",
+  "nearest_absolute_input": 18959,
+  "initial_mode_change_bound": "21454208713898682739/321016581438968954880",
+  "mixed_mode_error_bound": "372625341174577/38911100780481085440",
+  "spectrum_new_frequencies_lower_bound": {
+    "nonzero_input": 12,
+    "zero_input": 4
+  },
+  "step_counts": {
+    "1": 55094,
+    "2": 4966
+  },
+  "tape_format": "ascending X from -30030, signed int16 little-endian",
+  "tape_bytes": 120122,
+  "tape_sha256": "afe702ffb0a1f56387a51a8bad5bcdc24759f0b8549687970f54760ac609b093",
+  "coarse_fractional_bits": 22,
+  "coarse_word_range": [
+    -16256,
+    16256
+  ],
+  "coarse_word_count_upper_bound": 32513,
+  "coarse_collision": {
+    "sources": [
+      -30030,
+      -30029
+    ],
+    "word": -16256
+  }
+}

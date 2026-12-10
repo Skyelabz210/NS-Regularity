@@ -1,0 +1,275 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,mathtools,booktabs,array,xcolor}
+\usepackage[margin=.86in,top=.9in,bottom=.84in]{geometry}
+\usepackage{fancyhdr,hyperref}
+\definecolor{ink}{HTML}{142C42}
+\definecolor{teal}{HTML}{006B68}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={A finite return through three-dimensional vortex stretching}}
+\pagestyle{fancy}\fancyhf{}\setlength{\headheight}{14pt}
+\fancyhead[L]{\small\textsf{N32 \enspace/\enspace PERIODIC NAVIER--STOKES}}
+\fancyhead[R]{\small\textsf{Mathematical research note}}
+\fancyfoot[L]{\small\textcolor{teal}{\textsf{Finite source \enspace/\enspace Continuum flow \enspace/\enspace Finite return}}}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{.43em}
+\newcommand{\sect}[1]{\section*{\color{ink}#1}}
+\newcommand{\subh}[1]{\medskip\textbf{\textcolor{teal}{#1}}\enspace}
+\newcommand{\T}{\mathbb{T}}\newcommand{\Z}{\mathbb{Z}}\newcommand{\R}{\mathbb{R}}
+\newcommand{\Pj}{\mathbb{P}}\newcommand{\W}{\mathcal{L}}\newcommand{\round}{\operatorname{rnd}}
+\newcommand{\abs}[1]{\lvert#1\rvert}\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\begin{document}
+{\small\bfseries\sffamily\color{teal} SKYELABZ210 \enspace/\enspace CRAM RESEARCH \hfill 10 DECEMBER 2026}
+
+\vspace{.17in}
+{\raggedright\fontsize{25}{28}\selectfont\bfseries\color{ink} A finite return through\\three-dimensional vortex stretching\par}
+{\large\color{teal} A four-point observation on the periodic Navier--Stokes equations}
+
+\subh{Abstract}
+Can a signal absent from a finite initial observation identify its source after genuine three-dimensional fluid evolution?
+We exhibit a periodic family for which one scalar reading at positive time recovers any of 60,061 signed inputs. The source is sampled on a \(32^3\) integer grid, resolved by an adjacent-modulus StarLift and interpolated by a specified trigonometric polynomial. Vortex stretching creates mixed Fourier frequencies. An exact residual bound encloses the four-point reading of the continuum solution, including all frequencies outside the polynomial. A 16-bit signed word carries the result back to the integer grid. The production integer dynamics give a zero contrast on the same inputs.
+
+\sect{The return theorem}
+Set \(M=30030,\ X\in\Z\cap[-M,M],\ b=X/M,\ h=1/256\).
+On \(\T^3=(\R/2\pi\Z)^3\) use viscosity one, zero forcing and the initial velocity
+\[
+ U_b(0,x,y,z)=(\sin z,\ b\sin x,\ \sin y).
+\]
+Put \(W_b=\nabla\times U_b\). Define \(Y(b)\) by taking \(W_{b,x}(h)\) at
+\((0,0,0),(\pi,0,0),(0,0,\pi),(\pi,0,\pi)\) with weights
+\((1,-1,-1,1)/4\). Use \(\round(a)=\lfloor a+1/2\rfloor\).
+For \(K=49939711/12884901888\) the return rule is
+\[
+ \boxed{\qquad q=\round(2^{23}Y(b)),\qquad
+       X=\round\!\left(\frac{M q}{2^{23}K}\right).\qquad}
+\]
+The receiver takes only \(q\). It can reconstruct the original grid because the source family and units are public. For real \(-1\le b\le1\), \(Y\) is strictly increasing. The initial frequency set is a proper subset of the set present at \(h\) for every \(b\). For this sensor scale and rounding rule, 23 is the least uniform fractional precision that works on the entire integer window. A second, tighter enclosure certifies every transmitted word exactly.
+
+\subh{Scope}
+This is a finite-time inverse result for one explicit family of smooth data. Global regularity quantifies over arbitrary smooth data and arbitrarily long times. The question tested here is whether a nonlinear continuum observable can close this particular round trip.
+
+\newpage
+\sect{1. The source and its signed StarLift}
+Let \(C=(1,0,-1,0)\), indexed modulo four. For \(0\le i,j,k<32\), the integer fixture is
+\[
+ w(i,j,k)=8\big(M C_j,\ M C_k,\ X C_i\big).
+\]
+The measured source coordinate is \(w_z(0,0,0)/8\). The packet contains its six residues at \(2,3,5,7,11,13\) and \(s=X\bmod(M+1)\), represented in \([0,p)\) and \([0,M+1)\). The separate transform diagnostics in the Rust packet support a spectral check. The source decoder reads only these seven residues.
+
+\subh{Lemma 1. Signed recovery}
+Chinese remaindering gives \(a=X\bmod M\) in \([0,M)\). Write \(X=a+Mw\) by Euclidean division. Reduction modulo \(M+1\) yields \(a-s\equiv w\bmod (M+1)\). In this window \(w\in\{-1,0,1\}\). Map residue \(M\) to \(-1\), select \(0\) or \(1\) directly and require the resulting \(a+Mw\) to lie in the window. This gives \(X\) uniquely. The input period increases from \(M\) to \(M(M+1)=901830930\) by coprimality. At primary value zero, the inputs \(-M,0,+M\) give three different sister values \(1,0,M\). Thus at least three distinguishable side states are necessary in that fiber. The public window is essential to interpreting the winding. This is the signed adjacent-anchor identity of the existing StarLift construction. [1]
+
+\subh{The continuum initial datum}
+Identify grid indices with angles \((\pi i/2,\pi j/2,\pi k/2)\). In this chart the initial curl is
+\[
+ W_b(0)=(\cos y,\ \cos z,\ b\cos x),\qquad
+ W_b(0,\pi i/2,\pi j/2,\pi k/2)=w(i,j,k)/(8M).
+\]
+We prescribe the three fundamental angular modes with these amplitudes and zero-mean velocity. These conditions fix the interpolation and the inverse curl. Finite samples alone permit other interpolants. Equivalently, on the physical unit torus with viscosity \(\nu>0\), put \(\kappa=16\pi\). The physical fields and time obey
+\[
+ u(r,t)=\nu\kappa U_b(\kappa r,\nu\kappa^2t),\qquad
+ \omega(r,t)=\nu\kappa^2 W_b(\kappa r,\nu\kappa^2t).
+\]
+The four sensor locations have lattice indices \(000,200,002,202\). Physical vorticity measurements use the factor \(1/(\nu\kappa^2)\) before quantization. Both torus coordinates and the time unit matter to the gain.
+
+\subh{Three increases}
+The source sister resolves a modular ambiguity. The flow creates spatial frequencies absent from the datum. The positive-time reading distinguishes 60,061 starts through a channel with a single initial value. These three statements can each be checked independently.
+
+\newpage
+\sect{2. How stretching writes the signal}
+The normalized equations are \(\partial_tU=\Delta U-\Pj((U\cdot\nabla)U)\),
+\(\nabla\cdot U=0\). Taking curl gives
+\[
+ \partial_tW=\Delta W-(U\cdot\nabla)W+(W\cdot\nabla)U .
+\]
+Write \(\W\) for the signed four-site functional acting on \(W_x\). At the initial datum the contributions to \(\partial_t W_x\) in that order are
+\[
+ -\cos y,\qquad b\sin x\sin y,\qquad b\cos x\cos z .
+\]
+Thus \(\W(W_x(0))=0\) and \(\partial_t\W(W_x)(0)=b\). Only stretching contributes to this first derivative. A positive-time error bound is needed before this derivative can give a finite measurement.
+
+\subh{Finite Fourier recurrence}
+Use \(e^{ik\cdot\theta}\) and write the candidate velocity coefficients as \(iV_{d,m}(k)t^d b^m\) with real rational vectors \(V\). At \(+e_z,+e_x,+e_y\) the three active entries are \(-1/2\) in components \(x,y,z\) and parameter powers \(0,1,0\). Negate each at the negative frequency. For \(P_k=I-kk^\top/|k|_2^2\) at \(k\ne0\),
+\[
+\begin{split}
+(d+1)V_{d+1,m}(k)={}&-|k|_2^2 V_{d,m}(k)\\
+ &+P_k\!\!\sum_{\substack{i+j=d,\ p+q=k\\a+c=m}}
+             (q\cdot V_{i,a}(p))\,V_{j,c}(q).
+\end{split}
+\]
+The mean stays zero by solenoidality. Reality and orthogonality to \(k\) persist. Induction gives \(|k|_1,m\le d+1\). The sensor's Fourier factor is \((1-(-1)^{k_x})(1-(-1)^{k_z})/4\), so it sums \(k_zV_y-k_yV_z\) over all odd \(k_x,k_z\). There is no cutoff on \(k_y\).
+
+\begin{center}
+\begin{tabular}{ccl}
+\toprule
+Time power \(d\) & \(\W((\nabla\times U_d)_x)\) & Weighted norm majorant \(N_d\)\\
+\midrule
+0 & \(0\) & \(13/2\)\\
+1 & \(b\) & \(17\)\\
+2 & \(-2b\) & \(887/32\)\\
+3 & \(5b/3\) & \(12289/256\)\\
+4 & \(-b/3\) & \(119045189/1216512\)\\
+5 & \((-3059b+221b^3)/7425\) & \(5811045689/26542080\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first four nonconstant time powers give \(Kb\), where
+\(K=h-2h^2+5h^3/3-h^4/3\). The full fifth-degree observation is
+\(P_5(b)=Kb+h^5(-3059b+221b^3)/7425\).
+
+\newpage
+\sect{3. Enclosing the continuum solution}
+Use parameter power series with vector Fourier coefficients \(a_{k,m}\) and the Banach norm
+\[
+ \norm{a}_*=\sum_{k\in\Z^3,m\ge0}(1+|k|_1)(5/4)^m\,|a_{k,m}|_2 .
+\]
+Absolute convergence includes evaluation for \(|b|\le1\). The weights are submultiplicative under convolution. The Leray projection contracts in the Euclidean vector norm. For the projected transport and \(\tau>0\) the heat multiplier times the derivative costs at most
+\(\sup_{r\ge0} r e^{-\tau r^2}=1/\sqrt{2e\tau}\le 1/(2\sqrt{\tau})\).
+Integrating on \([0,h]\) costs at most \(a=\sqrt h=1/16\).
+
+\subh{Residual calculation}
+Let \(v=\sum_{d=0}^5 t^d U_d\), \(r=v_t-\Delta v+\Pj((v\cdot\nabla)v)\). Replacing each vector's Euclidean norm by its coordinate sum gives the rational upper bounds \(N_d\) in the table. All coefficients in \(r\) through degree four vanish by the recurrence. The degree-five residual has norm at most
+\(D_5=582760699327781167/203319446077440\).
+For degree \(d>5\) the convolution occupies frequencies with \(|k|_1\le d+2\). Since \(p\cdot\hat v(p)=0\), the derivative can use \(p+q\) in place of \(q\). Thus
+\[
+ \begin{split}
+ B&=\sum_{d=0}^5 h^d N_d<53/8,\\
+ R&=h^5D_5+\sum_{d=6}^{10}h^d(d+2)
+       \sum_{\substack{i+j=d\\0\le i,j\le5}}N_iN_j <2^{-28}.
+ \end{split}
+\]
+This includes every output frequency of the continuum quadratic term. The finite support of \(v\) imposes no restriction on the solution.
+
+\subh{Fixed point}
+For \(\rho=2^{-33}\), exact rational inequalities give
+\[
+ hR+a(2B\rho+\rho^2)<\rho,\qquad 2a(B+\rho)<1.
+\]
+Indeed \(hR/\rho<1/8\) and \(2aB<53/64\).
+Duhamel's equation for \(e=U-v\) has zero initial error, forced term \(-r\), and transport differences bilinear in \(v,e\). The inequalities map the closed radius-\(\rho\) ball of continuous parameter-series fields to itself and make the map contractive. The fixed point gives \(\sup_{[0,h]}\|U-v\|_*\le\rho\). For each real \(b\) the smooth initial datum has a classical solution locally. Mild uniqueness identifies it with the enclosure. The norm controls \(\|\nabla U\|_\infty\), so the usual strong-solution continuation estimate extends that identification across the slab. Equivalently, heat smoothing on positive subintervals bootstraps spatial regularity. [2,3]
+
+\subh{What the bound controls}
+Both a single vorticity coefficient and the signed four-point observation cost at most one unit of this norm since the curl multiplier is bounded by \(|k|_2\). In particular \(Y(b)\in[P_5(b)-\rho,P_5(b)+\rho]\).
+
+\newpage
+\sect{4. Strict growth of the spectrum and the response}
+For a parameter series \(f(b)=\sum f_m b^m\), write \(A(f)=\sum(5/4)^m|f_m|\).
+On \([-1,1]\), \(\sup|f'|\le4A(f)\), since \(m\le4(5/4)^m\) for all \(m\). For \(E=Y-Kb\) the fifth term and the solution radius give
+\[
+ A(E)\le\delta
+ =2^{-33}+\frac{h^5}{7425}
+      \left(3059\,\frac54+221\left(\frac54\right)^3\right)
+ =\frac{12219589}{104497585103831040}<2^{-32}.
+\]
+Consequently \(K-4\delta\le Y'(b)\le K+4\delta\), with \(K-4\delta>0\). For \(b=0\) the datum is invariant under every \(x\)-translation. Uniqueness preserves that symmetry, so \(Y(0)=0\). The response has the sign of \(b\) throughout the interval.
+
+\subh{The old frequencies persist}
+The finite sums give \(\|U(h)-U(0)\|_*\le B-N_0+\rho<1/12\).
+A unit frequency has weight 2. Each nonzero initial amplitude of size \(1/2\) in the \(y,z\) directions therefore survives. For an \(x\)-carrier the initial size is \(|b|/2\).
+Its change vanishes at \(b=0\) by translation invariance. The derivative of the change has magnitude at most \(4/(2\cdot12)=1/6\). Thus for nonzero \(b\) each \(x\)-carrier has size at least \(|b|(1/2-1/6)>0\).
+
+\subh{Twelve explicit daughter frequencies}
+For each independent choice of signs the first nonzero Taylor coefficients of these vorticity components are
+\[
+\begin{array}{c|c|c}
+ k & \text{component} & [t^1]\widehat W(k) \\ \hline
+ (\pm1,0,\pm1)& x & b/4\\
+ (\pm1,\pm1,0)& y & b/4\\
+ (0,\pm1,\pm1)& z & 1/4 .
+\end{array}
+\]
+At each frequency the weighted absolute sum of its observed Taylor terms of orders 2 through 5, plus \(\rho\), is \(<h/400\). These twelve inequalities follow by section 2's recurrence. The replay retains the largest bound. The last row therefore survives for every \(b\). In each of the first two rows the departure from \(hb/4\) vanishes at \(b=0\). Its derivative has magnitude \(<h/100\). For every \(b\ne0\) the specified component has magnitude \(>h|b|/5\).
+A nonzero solenoidal velocity coefficient and its curl have the same nonzero frequency support since \(|k\times\hat U|_2=|k|_2|\hat U|_2\).
+
+All six signed carrier frequencies persist and at least twelve distinct mixed frequencies appear when \(b\ne0\). At \(b=0\) all four signed carriers survive and at least four mixed frequencies appear. This proves strict support inclusion at the stated time. Other modes may also be present.
+
+\newpage
+\sect{5. The precision threshold and the return word}
+Let \(q_F=\round(2^F Y(X/M))\). For \(F=23\), quantization contributes at most \(2^{-24}\) in normalized vorticity units. The exact computation gives
+\[
+ \left|\frac{M q_{23}}{2^{23} K}-X\right|
+ \le \frac{M(\delta+2^{-24})}{K}
+ =\frac{567909253639}{1227318337536}<0.463<\tfrac12.
+\]
+This proves the nearest-integer inverse including the endpoints and either possible nearest choice in a half-unit tie. Raw words lie in \([-32513,32513]\), within a signed 16-bit integer. Any fixed-width binary payload that distinguishes 60,061 starts needs at least 16 bits. Fractional precision describes the unit multiplying \(Y\). Payload width describes the integers actually transmitted.
+
+\subh{Sharpness}
+For \(0\le F\le22\), \(|Y|\le K+\delta\) confines all words to \([-16256,16256]\), at most 32,513 values. The pigeonhole principle rules out an inverse at every such width. At \(F=22\) the enclosures for \(X=-30030\) and \(X=-30029\) both quantize uniquely to \(-16256\). This threshold applies to the specified normalization, observation and nearest-integer quantizer.
+
+\subh{Certifying every transmitted bit}
+The fifth-order enclosure fixes a unique word for 59,943 inputs. For 118 inputs it permits two adjacent words, both of which decode correctly. A sixth-order polynomial resolves all of them. Running the same recurrence and contraction test with \(d=6\) gives \(B_6<53/8\), \(R_6<9/2^{38}\), \(\rho_6=2^{-40}\), and
+\[
+ P_6(b)=\frac{48601806161685817 b+341587 b^3}{12539710212459724800},
+ \qquad |Y(b)-P_6(b)|\le 2^{-40}.
+\]
+The first omitted residual coefficient has majorant
+\(73915401740891356463899/10276578082538127360\). An exact integer scan of \(b=X/M\) gives a minimum distance from \(P_6(b)\) to the nearest threshold \((n+1/2)2^{-23}\) of
+\[
+ \frac{316550202962269285927}{339588908318721192282921369600000}
+ >2^{-40}
+\]
+at \(|X|=18959\). To reproduce the scan, write \(P_6(X/M)=A_X/D\) with a common positive denominator. The distance is
+\(\left| (2^{24} A_X \bmod 2D)-D\right|/(2^{24} D)\).
+Both endpoints of every PDE enclosure thus give the same word. Scanning increasing \(X\) yields 55,094 jumps of one and 4,966 jumps of two. These sum to 60,060 adjacent pairs and span 65,026 word units.
+
+The accompanying binary file stores the 60,061 words as signed 16-bit little-endian integers in increasing source order. It occupies 120,122 bytes. Its digest and replay command are recorded with the file. The receiver's formula has no dependence on that table or its row index.
+
+\newpage
+\sect{6. The N32 production control}
+Each raw component is \(8A\cos(\pi i/2)\) on its axis, \(A=M\) or \(X\). Its two DFT coefficients on the \(32^3\) mesh are \(4N^3 A=131072 A\) at lattice frequencies \(\pm8\). The six NTT primes are \(769,929,1153,1217,1409,1601\). In each lane the eighth power of the forward root matches the stored square root of \(-1\). The \(\pm8\) modes take inverse-curl factors of opposite signs and magnitude \(1/8\) in the modular formula. In the positive-exponent forward NTT convention, the normalized inverse residues center to \(-A\sin(\pi i/2)\) along the corresponding cyclically reassigned velocity component. For \(X=2050\) the six positive \(w_z\) modes are \(541,143,174,1038,1300,169\). Removing \(131072\) in each lane and centered CRT recovers \(2050\). These primes differ from the six small source primes. [4]
+
+\subh{Why the integer step is stationary}
+The canonical integer velocity divides each centered result by \(N^6=1073741824\) with truncation. Its magnitude before division is at most \(M\), so the resulting velocity vanishes. The centered grid Laplacian is \(-2w\) with magnitude at most \(16M=480480\). At \(\code{nu\_scaled}=\code{dt\_latt}=1\), the diffusion denominator is \(10000^2\). The integer diffusion increment also vanishes. The CRT-v4 implementation uses the corresponding physical quotient and agrees here. The fixed-state identity extends by induction to every step count. All four \(w_x\) samples equal \(8M=240240\), so their contrast is zero.
+
+\subh{Where continuum evolution enters}
+The shared data are vorticity samples. Section 1 prescribes their analytic interpolation. Sections 2--4 use the continuum evolution operator and its positive-sine initial velocity. The production step provides a measured negative control. A convergence theorem for this integer time step would require consistency and stability under a specified refinement.
+
+\subh{Six complete exchanges}
+\begin{center}
+\begin{tabular}{r@{\hskip1.6em}r@{\hskip1.6em}r@{\hskip1.6em}r@{\hskip1.6em}r}
+\toprule
+Source \(X\)& Primary \(a\)& Sister \(s\)& At \(h,\ q_{23}\)& Returned \(X\)\\
+\midrule
+\(-30030\)&0&1&\(-32513\)&\(-30030\)\\
+\(-17013\)&13017&13018&\(-18420\)&\(-17013\)\\
+0&0&0&0&0\\
+2050&2050&2050&2219&2050\\
+13017&13017&13017&14093&13017\\
+30030&0&30030&32513&30030\\
+\bottomrule
+\end{tabular}
+\end{center}
+The positive-time words are forced by PDE enclosures. A separate receiver process takes just that integer and public constants. Rust recreates the source grid from its answer and compares all 98,304 vorticity entries in each exchange. The two inputs with \(a=13017\) exercise the signed quotient away from a zero primary packet.
+
+\newpage
+\sect{7. Reproduction and prior work}
+From the \code{NS-Regularity} root one can reproduce the entire alphabet, or run the exchange against the companion solver checkout.
+\begin{verbatim}
+python3 -OB scripts/verify_n32_vortex_return.py check --tape /tmp/return.i16le
+python3 -OB scripts/verify_n32_vortex_return.py read 2219
+python3 -OB scripts/replay_n32_solver.py --solver ../NS-3D-solver_n32-ntt6
+\end{verbatim}
+The second command returns \(2050\). The README and skill give the Rust, Lean and exact arithmetic entry points. A separate curl-first computation using the opposite Fourier sign convention reproduced all 1,232 nonzero frequency/parameter vectors through order six, the first omitted residual majorant and the complete binary tape.
+
+\subh{Formal scope}
+The Lean companion proves finite modular recovery and the calibrated integer decoder in section 5. Both new modules built under Lean 4.14.0, and its tape checker verified all 60,061 rows. The continuum contraction and the estimates in parameter and frequency are mathematical proofs with exact rational replays. The existing \code{ns-lean} lattice lift evaluates integer components as reals at finite nodes. Its compactness file contains unproved bridge declarations. The argument here constructs a solution on the stated short slab directly. [5]
+
+\subh{Relationship to established results}
+CRT, short-time Navier--Stokes theory, Fourier projection and a posteriori validation are established. Chernyshenko, Constantin, Robinson and Titi proved an a posteriori regularity criterion for numerical trajectories. Morosi and Pizzocchero treated periodic examples using rigorous expansion bounds. Balakrishna and Biswas studied recovery and regularity with finite observations collected over time. [2,3,6]
+
+Earlier project work included cyclic sine data, a residual certificate, and subgrid Taylor--Green fields with identical aligned samples and opposite enstrophy rates. A displaced initial reading identified one of two branches. [7] Here an initially zero channel in a resolved family acquires a stretching signal, and its positive-time value recovers the full signed alphabet at a sharp fractional precision. The explicit gain, the identified new modes and the certified word for every input are the contributions of this construction. A worldwide priority claim would require a broader literature search. The global problem remains open. [8]
+
+\subh{Sources}
+{\small
+\begin{enumerate}\setlength{\itemsep}{.05em}
+\item Skyelabz210, signed adjacent-anchor identity, \href{https://github.com/Skyelabz210/Theory-of-the-One/blob/03be3e91e1448abd7da1af2eae2ad6dc3a3f3f34/formal/universal/StarLift.lean}{\code{StarLift.lean}}.
+\item S.~I. Chernyshenko, P.~Constantin, J.~C. Robinson and E.~S. Titi, \emph{A posteriori regularity of the three-dimensional Navier--Stokes equations from numerical computations} (2007). \href{https://doi.org/10.1063/1.2372512}{Journal article}.
+\item C.~Morosi and L.~Pizzocchero, \emph{On the Reynolds number expansion for the Navier--Stokes equations} (2013). \href{https://doi.org/10.1016/j.na.2013.08.029}{Journal article}.
+\item Skyelabz210, \href{https://github.com/Skyelabz210/NS-3D-solver_n32-ntt6/tree/005b7f13254b07f7e1fb931dd3e75857b4bb4ac9/arena/crates/ns_v5/src}{N32 production operators}.
+\item Skyelabz210, \href{https://github.com/Skyelabz210/ns-lean/tree/3310f147dc102bb11210b9ce1afc1681439fa331/NSTorus}{NSTorus definitions and compactness statements} and \href{https://github.com/Skyelabz210/ns-lean/pull/1}{finite return proof}.
+\item A.~Balakrishna and A.~Biswas, \emph{Determining functionals and data assimilation and a novel regularity criterion for the three-dimensional Navier--Stokes equations} (2025). \href{https://doi.org/10.1007/s40687-025-00530-w}{Journal article}.
+\item Skyelabz210, \href{https://github.com/Skyelabz210/NS-Regularity/blob/5662881315eb72adc4595ae34015a14acac94181/consolidated/NS_CONTINUATION_CERTIFICATE.md}{continuation certificate} and \href{https://github.com/Skyelabz210/NS-Regularity/blob/8e70480ad30004b945cd57077e871f890de58fcd/consolidated/STRETCHING_OBSERVATION.md}{earlier stretching observation}.
+\item C.~Fefferman, \href{https://www.claymath.org/millennium/navier-stokes-equation/}{Navier--Stokes Millennium Problem}.
+\end{enumerate}}
+\end{document}
