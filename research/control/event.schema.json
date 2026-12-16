@@ -1,0 +1,536 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NS research controller event",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": [
+        "id",
+        "ticket",
+        "op",
+        "spec"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,95}$"
+        },
+        "ticket": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,95}$"
+        },
+        "op": {
+          "const": "enqueue"
+        },
+        "spec": {
+          "$ref": "#/$defs/spec"
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "id",
+        "ticket",
+        "op",
+        "version",
+        "worker",
+        "ttl"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,95}$"
+        },
+        "ticket": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,95}$"
+        },
+        "op": {
+          "const": "claim"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "worker": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,95}$"
+        },
+        "ttl": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "id",
+        "ticket",
+        "op",
+        "version",
+        "worker",
+        "token",
+        "receipt"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,95}$"
+        },
+        "ticket": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,95}$"
+        },
+        "op": {
+          "const": "submit"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "worker": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,95}$"
+        },
+        "token": {
+          "type": "string",
+          "minLength": 1
+        },
+        "receipt": {
+          "$ref": "#/$defs/receipt"
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "id",
+        "ticket",
+        "op",
+        "version",
+        "receipt",
+        "verifier",
+        "engineering",
+        "audit",
+        "audit_sha256",
+        "checker_ms"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,95}$"
+        },
+        "ticket": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,95}$"
+        },
+        "op": {
+          "const": "verify"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "receipt": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "verifier": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,95}$"
+        },
+        "engineering": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "INFRA_BLOCKED",
+            "NOT_RUN"
+          ]
+        },
+        "audit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "audit_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "checker_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fork": {
+          "$ref": "#/$defs/fork"
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "id",
+        "ticket",
+        "op",
+        "version",
+        "assumption_diff",
+        "fork"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,95}$"
+        },
+        "ticket": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,95}$"
+        },
+        "op": {
+          "const": "invalidate"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "assumption_diff": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fork": {
+          "$ref": "#/$defs/fork"
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "op",
+        "id",
+        "worker",
+        "ttl"
+      ],
+      "properties": {
+        "op": {
+          "const": "dispatch"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,95}$"
+        },
+        "worker": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,95}$"
+        },
+        "ttl": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400
+        }
+      },
+      "additionalProperties": false
+    }
+  ],
+  "$defs": {
+    "spec": {
+      "type": "object",
+      "required": [
+        "statement",
+        "hypotheses",
+        "inputs",
+        "normalization",
+        "repo",
+        "baseline",
+        "candidate",
+        "command",
+        "method",
+        "next_question",
+        "paths",
+        "attempts",
+        "strategies"
+      ],
+      "properties": {
+        "statement": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hypotheses": {
+          "type": "string",
+          "minLength": 1
+        },
+        "inputs": {
+          "type": "string",
+          "minLength": 1
+        },
+        "normalization": {
+          "type": "string",
+          "minLength": 1
+        },
+        "repo": {
+          "enum": [
+            "NS-Regularity",
+            "Theory-of-the-One",
+            "ns-lean",
+            "NS-3D-solver_n32-ntt6"
+          ]
+        },
+        "baseline": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "candidate": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "command": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1
+        },
+        "next_question": {
+          "type": "string",
+          "minLength": 1
+        },
+        "paths": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(?!.*(?:^|/)\\.\\.?(/|$))(?!.*(?:^|/)\\.git(/|$))[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$"
+          }
+        },
+        "attempts": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "strategies": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "receipt": {
+      "type": "object",
+      "required": [
+        "statement",
+        "hypotheses",
+        "inputs",
+        "normalization",
+        "repo",
+        "baseline",
+        "candidate",
+        "command",
+        "worker",
+        "key",
+        "toolchain",
+        "checker",
+        "result",
+        "output",
+        "output_sha256",
+        "input_artifact",
+        "input_sha256",
+        "dependencies",
+        "observations",
+        "limits",
+        "next_fork",
+        "science",
+        "engineering",
+        "cost"
+      ],
+      "properties": {
+        "statement": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hypotheses": {
+          "type": "string",
+          "minLength": 1
+        },
+        "inputs": {
+          "type": "string",
+          "minLength": 1
+        },
+        "normalization": {
+          "type": "string",
+          "minLength": 1
+        },
+        "repo": {
+          "enum": [
+            "NS-Regularity",
+            "Theory-of-the-One",
+            "ns-lean",
+            "NS-3D-solver_n32-ntt6"
+          ]
+        },
+        "baseline": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "candidate": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "command": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "worker": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,95}$"
+        },
+        "key": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "toolchain": {
+          "type": "string",
+          "minLength": 1
+        },
+        "checker": {
+          "type": "string",
+          "minLength": 1
+        },
+        "result": {
+          "type": "string",
+          "minLength": 1
+        },
+        "output": {
+          "type": "string",
+          "minLength": 1
+        },
+        "output_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "input_artifact": {
+          "type": "string",
+          "minLength": 1
+        },
+        "input_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "dependencies": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^(?!.*(?:^|/)\\.\\.?(/|$))(?!.*(?:^|/)\\.git(/|$))[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "observations": {
+          "type": "string",
+          "minLength": 1
+        },
+        "limits": {
+          "type": "string",
+          "minLength": 1
+        },
+        "next_fork": {
+          "type": "string",
+          "minLength": 1
+        },
+        "science": {
+          "enum": [
+            "OPEN",
+            "SCOPED_RESULT",
+            "REFUTED"
+          ]
+        },
+        "engineering": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "INFRA_BLOCKED",
+            "NOT_RUN"
+          ]
+        },
+        "cost": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "counterexample": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "science": {
+                "const": "REFUTED"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "counterexample"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "science": {
+                "enum": [
+                  "SCOPED_RESULT",
+                  "REFUTED"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "engineering": {
+                "const": "PASS"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "fork": {
+      "type": "object",
+      "required": [
+        "ticket",
+        "spec"
+      ],
+      "properties": {
+        "ticket": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,95}$"
+        },
+        "spec": {
+          "$ref": "#/$defs/spec"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}
