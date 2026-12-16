@@ -1,0 +1,101 @@
+{
+  "schema": "n32-vortex-closed-loop-v1",
+  "exchanges": [
+    {
+      "source_packet": "tapes/-30030.json",
+      "sensor": {
+        "schema": "n32-vortex-observation-v1",
+        "normalized_time": "1/256",
+        "observable": "(wx000-wx200-wx002+wx202)/4 in normalized vorticity units",
+        "enclosure": [
+          "-1104586503941641/284993413919539200",
+          "-1104586503423241/284993413919539200"
+        ],
+        "fractional_bits": 23,
+        "word": -32513
+      },
+      "returned_x": -30030,
+      "raw_vorticity_entries_matched": 98304
+    },
+    {
+      "source_packet": "tapes/-17013.json",
+      "sensor": {
+        "schema": "n32-vortex-observation-v1",
+        "normalized_time": "1/256",
+        "observable": "(wx000-wx200-wx002+wx202)/4 in normalized vorticity units",
+        "enclosure": [
+          "-27617236016426232677468051057/12577366974767451566034124800000",
+          "-27617235993548135425858451057/12577366974767451566034124800000"
+        ],
+        "fractional_bits": 23,
+        "word": -18420
+      },
+      "returned_x": -17013,
+      "raw_vorticity_entries_matched": 98304
+    },
+    {
+      "source_packet": "tapes/0.json",
+      "sensor": {
+        "schema": "n32-vortex-observation-v1",
+        "normalized_time": "1/256",
+        "observable": "(wx000-wx200-wx002+wx202)/4 in normalized vorticity units",
+        "enclosure": [
+          "-1/1099511627776",
+          "1/1099511627776"
+        ],
+        "fractional_bits": 23,
+        "word": 0
+      },
+      "returned_x": 0,
+      "raw_vorticity_entries_matched": 98304
+    },
+    {
+      "source_packet": "tapes/2050.json",
+      "sensor": {
+        "schema": "n32-vortex-observation-v1",
+        "normalized_time": "1/256",
+        "observable": "(wx000-wx200-wx002+wx202)/4 in normalized vorticity units",
+        "enclosure": [
+          "4492488119726397562901807/16979445415936059614146068480",
+          "4492488150611828852574767/16979445415936059614146068480"
+        ],
+        "fractional_bits": 23,
+        "word": 2219
+      },
+      "returned_x": 2050,
+      "raw_vorticity_entries_matched": 98304
+    },
+    {
+      "source_packet": "tapes/13017.json",
+      "sensor": {
+        "schema": "n32-vortex-observation-v1",
+        "normalized_time": "1/256",
+        "observable": "(wx000-wx200-wx002+wx202)/4 in normalized vorticity units",
+        "enclosure": [
+          "21130521417855136123484473853/12577366974767451566034124800000",
+          "21130521440733233375094073853/12577366974767451566034124800000"
+        ],
+        "fractional_bits": 23,
+        "word": 14093
+      },
+      "returned_x": 13017,
+      "raw_vorticity_entries_matched": 98304
+    },
+    {
+      "source_packet": "tapes/30030.json",
+      "sensor": {
+        "schema": "n32-vortex-observation-v1",
+        "normalized_time": "1/256",
+        "observable": "(wx000-wx200-wx002+wx202)/4 in normalized vorticity units",
+        "enclosure": [
+          "1104586503423241/284993413919539200",
+          "1104586503941641/284993413919539200"
+        ],
+        "fractional_bits": 23,
+        "word": 32513
+      },
+      "returned_x": 30030,
+      "raw_vorticity_entries_matched": 98304
+    }
+  ]
+}
